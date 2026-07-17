@@ -10,8 +10,6 @@ const TEAM = [
   { name: "Marcus Oyelaran", role: "Design Director" },
   { name: "Priya Ashcombe", role: "Engineering Lead" },
   { name: "Dev Whitlock", role: "Motion Designer" },
-  { name: "Ines Kadar", role: "Frontend Engineer" },
-  { name: "Toma Reyes", role: "Producer" },
 ];
 
 function monogramFor(name: string): string {
@@ -84,6 +82,9 @@ export default function OurTeam() {
           </div>
         ))}
       </div>
+      <a href="/team" className={styles.seeAll}>
+        See all <span className={styles.arrow}>&rarr;</span>
+      </a>
     </section>
   );
 }

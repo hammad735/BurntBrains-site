@@ -31,8 +31,8 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
 }
 
 @media (max-width: 900px) {
@@ -49,7 +49,7 @@
 
 .card {
   position: relative;
-  padding: 1.25rem;
+  padding: 1rem;
   border: 1px solid rgba(243, 233, 221, 0.12);
   border-radius: 4px;
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
@@ -74,7 +74,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(2.5rem, 6vw, 3.5rem);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   color: rgba(243, 233, 221, 0.35);
@@ -87,14 +87,46 @@
 }
 
 .name {
-  margin: 1rem 0 0.25rem;
-  font-size: 1.1rem;
+  margin: 0.85rem 0 0.2rem;
+  font-size: 0.95rem;
   font-weight: 600;
 }
 
 .role {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.7rem;
   letter-spacing: 0.05em;
   color: rgba(243, 233, 221, 0.6);
+}
+
+.seeAll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: fit-content;
+  margin: 0 auto;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fff;
+  border: 1px solid rgba(255, 196, 107, 0.15);
+  padding: 12px 28px;
+  border-radius: 30px;
+  background: rgba(255, 196, 107, 0.03);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.3s ease, gap 0.3s ease;
+}
+
+.seeAll:hover {
+  gap: 0.75rem;
+  background: var(--flame-a);
+  border-color: var(--flame-a);
+  box-shadow: 0 10px 25px rgba(255, 122, 42, 0.2);
+}
+
+.arrow {
+  color: inherit;
 }
