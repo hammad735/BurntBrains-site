@@ -4,16 +4,12 @@
   left: 0;
   width: 100%;
   height: 100px;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   padding: 0 4vw;
   box-sizing: border-box;
-
   z-index: 40;
-
   pointer-events: none;
 }
 
@@ -32,47 +28,52 @@
   color: var(--dust-warm);
 }
 
-/* --- REPLICATING THE REFERENCE IMAGE GLASSMORPH --- */
+/* --- THE EXACT DENSE FROSTED CAPSULE (HIDES DUST & PARTICLES) --- */
 .nav {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 6px 12px; /* Balanced horizontal padding to match reference */
+  padding: 6px 12px;
 
   /* 
-    GRADIENT FILL: Matches the soft left-to-right light variation 
-    seen on the capsule overlaying the dark text.
+    DENSE SOLID-GLASS BASE:
+    Increasing the base opacity to 0.88-0.92 ensures that fine, tiny details 
+    like background dust are physically absorbed and hidden by the dark material.
   */
   background: linear-gradient(
     135deg, 
-    rgba(22, 10, 5, 0.65) 0%, 
-    rgba(14, 6, 3, 0.85) 100%
+    rgba(20, 10, 7, 0.88) 0%, 
+    rgba(13, 6, 4, 0.94) 100%
   );
   
-  /* Heavy, smooth frosted glass diffusion */
-  backdrop-filter: blur(24px) saturate(130%);
-  -webkit-backdrop-filter: blur(24px) saturate(130%);
+  /* 
+    HEAVY FROSTED DIFFUSION:
+    We bump the blur to 30px. This completely liquefies and erases any sharp 
+    background edges, making particles invisible as they pass behind.
+  */
+  backdrop-filter: blur(30px) saturate(120%);
+  -webkit-backdrop-filter: blur(30px) saturate(120%);
   
-  /* 
-    MICRO-BORDER: A highly delicate, ultra-thin border that is slightly warm-toned,
-    fading organically against the background.
-  */
+  /* Ultra-thin micro-border matching reference warm tone */
   border: 1px solid rgba(255, 196, 107, 0.08);
-  border-radius: 100px; /* Fully rounded capsule */
+  border-radius: 100px;
 
-  /* 
-    SHADOW MAP: Creates the physical 3D lift from the content behind it, 
-    matching the depth in the reference screenshot.
-  */
+  /* Ambient depth drop shadow */
   box-shadow: 
-    0 20px 40px rgba(0, 0, 0, 0.65),
+    0 24px 48px rgba(0, 0, 0, 0.8),
     inset 0 1px 2px rgba(255, 255, 255, 0.05);
 
   pointer-events: auto;
+  
+  /* 
+    This forces hardware acceleration, fixing the bug in many browsers 
+    where 'backdrop-filter' randomly refuses to render over moving canvases.
+  */
+  will-change: backdrop-filter;
+  transform: translateX(-50%) translateZ(0); 
 }
 
 .navLink {
@@ -81,18 +82,13 @@
   font-weight: 500;
   color: rgba(229, 218, 207, 0.6);
   text-decoration: none;
-  padding: 12px 24px; /* Matches the vertical and horizontal balance of the items */
+  padding: 12px 24px;
   border-radius: 100px;
   transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-/* 
-  ACTIVE PILL STATE: 
-  Translates to the prominent, warm, deep-amber glass active pill 
-  (e.g., "Collective" style in your reference).
-*/
-.navLink:hover,
-.navLink.active {
+/* Base interactive transitions */
+.navLink:hover {
   color: #ffffff;
   background: rgba(255, 122, 42, 0.12); /* Base glow */
   
@@ -103,9 +99,12 @@
 }
 
 /* 
-  If you want the absolute exact warm fill seen on "Collective":
+  ACTIVE PILL STATE: 
+  Translates to the prominent, warm, deep-amber glass active pill 
+  ("Collective" style in your reference).
 */
 .navLink.active {
+  color: #ffffff;
   background: rgba(61, 23, 7, 0.7); /* Deep burnt-umber/warm-amber translucent fill */
   border: 1px solid rgba(255, 122, 42, 0.15);
   box-shadow: 
@@ -145,7 +144,6 @@
     height: 80px;
     padding: 0 6vw;
   }
-
   .nav {
     display: none;
   }

@@ -16,9 +16,7 @@ export default function Navbar() {
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    // Lazily instantiates the app-wide Lenis singleton if Navbar mounts before Hero.
     const lenis = getLenis();
-
     const header = headerRef.current;
     if (!header) return;
 
@@ -30,14 +28,6 @@ export default function Navbar() {
       });
     }
 
-    // IntersectionObserver (not ScrollTrigger) on purpose: Services pins itself for a long
-    // horizontal scroll, so its natural (unpinned) height no longer matches how long it stays
-    // on screen. A ScrollTrigger using "top 40%"/"bottom 40%" against that natural height
-    // fires onLeave almost immediately once the pin kicks in, jumping the active link to the
-    // next section mid-pin. rootMargin below collapses the observer's root to a zero-height
-    // line at 40% down the viewport, so a section counts as active exactly while it visually
-    // spans that line - correct even while pinned, since getBoundingClientRect reflects the
-    // live (pinned) position rather than the pre-pin document flow.
     const sections = NAV_LINKS
       .map(({ href }) => document.querySelector<HTMLElement>(href))
       .filter((section): section is HTMLElement => section !== null);

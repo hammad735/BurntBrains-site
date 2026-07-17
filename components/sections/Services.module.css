@@ -14,7 +14,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(100deg, transparent 0%, var(--flame-a) 45%, var(--flame-b) 55%, transparent 100%);
+  background: linear-gradient(100deg, transparent 0%, var(--flame-a) 45%, #ff7a2a 55%, transparent 100%);
   transform: scaleX(1);
   transform-origin: right;
   pointer-events: none;
@@ -30,7 +30,7 @@
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--flame-b);
+  color: #ff7a2a;
 }
 
 .headline {

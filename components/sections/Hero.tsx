@@ -62,17 +62,17 @@ export default function Hero() {
         <h1 className={styles.headline}>
           <span className={styles.lineWrap}>
             <span ref={line1Ref} className={styles.line}>
-              Signal in the dust.
+              Streamline the process.
             </span>
           </span>
           <span className={styles.lineWrap}>
             <span ref={line2Ref} className={styles.line}>
-              Shape in the dark.
+              Accelerate the growth.
             </span>
           </span>
         </h1>
         <p className={styles.supporting}>
-          We build interfaces that hold their nerve when everything else is noise.
+          We modernize legacy infrastructures to unlock speed, minimize overhead, and optimize operational efficiency
         </p>
         <a ref={ctaRef} href="#about" className={styles.cta}>
           Enter the field
