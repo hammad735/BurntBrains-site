@@ -54,7 +54,7 @@ export default function OurClients() {
     const track = trackRef.current;
     if (!section || !track) return;
 
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- not a real hook, see CLAUDE.md
+    // eslint-disable-next-line react-hooks/rules-of-hooks
     const stopEyebrow = useScrollReveal({
       trigger: section,
       targets: eyebrowRef.current,
@@ -62,7 +62,7 @@ export default function OurClients() {
       to: { y: 0, opacity: 1, duration: 0.6 },
     });
 
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- not a real hook, see CLAUDE.md
+    // eslint-disable-next-line react-hooks/rules-of-hooks
     const stopHeadline = useScrollReveal({
       trigger: section,
       targets: headlineRef.current,
@@ -76,12 +76,15 @@ export default function OurClients() {
     let resume: (() => void) | undefined;
 
     if (!prefersReducedMotion()) {
-      // Track holds two copies of the logo list; animating from -50% to 0% (rather than the
-      // more common 0% -> -50%) makes the marquee read left-to-right per the prompt.md spec.
       marquee = gsap.fromTo(
         track,
         { xPercent: -50 },
-        { xPercent: 0, duration: 28, ease: "none", repeat: -1 }
+        { 
+          xPercent: 0, 
+          duration: 45, 
+          ease: "none", 
+          repeat: -1 
+        }
       );
       pause = () => marquee?.pause();
       resume = () => marquee?.play();
@@ -113,15 +116,20 @@ export default function OurClients() {
       <div className={styles.marqueeViewport}>
         <div ref={trackRef} className={styles.track}>
           {doubled.map((slug, i) => (
-            <span key={`${slug}-${i}`} className={styles.logo}>
-              <Image
-                src={`/Assets/clients/${slug}.png`}
-                alt={labelFor(slug)}
-                width={160}
-                height={80}
-                aria-hidden={i >= LOGOS.length}
-              />
-            </span>
+            <div key={`${slug}-${i}`} className={styles.logoCard}>
+              <span className={styles.logoText}>
+                {labelFor(slug)}
+              </span>
+              <span className={styles.logoImage}>
+                <Image
+                  src={`/Assets/clients/${slug}.png`}
+                  alt={labelFor(slug)}
+                  width={220}
+                  height={110}
+                  aria-hidden={i >= LOGOS.length}
+                />
+              </span>
+            </div>
           ))}
         </div>
       </div>
