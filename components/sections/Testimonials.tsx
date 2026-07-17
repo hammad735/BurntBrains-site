@@ -40,6 +40,8 @@ const TESTIMONIALS = [
 ];
 
 const TOTAL = TESTIMONIALS.length;
+// xPercent spacing between neighboring cards, tuned to the card width/gap ratio in the CSS.
+const STEP = 112;
 
 function shortestOffset(index: number, active: number): number {
   let diff = index - active;
@@ -49,17 +51,16 @@ function shortestOffset(index: number, active: number): number {
 }
 
 function targetFor(offset: number) {
-  if (offset === 0) return { xPercent: -50, rotateY: 0, z: 0, scale: 1, opacity: 1, zIndex: 30 };
-  if (offset === -1) return { xPercent: -115, rotateY: 35, z: -100, scale: 0.82, opacity: 1, zIndex: 20 };
-  if (offset === 1) return { xPercent: 15, rotateY: -35, z: -100, scale: 0.82, opacity: 1, zIndex: 20 };
-  return {
-    xPercent: offset < 0 ? -160 : 80,
-    rotateY: offset < 0 ? 50 : -50,
-    z: -220,
-    scale: 0.7,
-    opacity: 0,
-    zIndex: 0,
-  };
+  const abs = Math.abs(offset);
+  const xPercent = -50 + offset * STEP;
+  if (abs === 0) return { xPercent, yPercent: -50, scale: 1.06, opacity: 1, zIndex: 30 };
+  if (abs === 1) return { xPercent, yPercent: -50, scale: 0.8, opacity: 0.5, zIndex: 20 };
+  if (abs === 2) return { xPercent, yPercent: -50, scale: 0.66, opacity: 0.2, zIndex: 10 };
+  return { xPercent, yPercent: -50, scale: 0.58, opacity: 0, zIndex: 0 };
+}
+
+function pad(n: number) {
+  return n.toString().padStart(2, "0");
 }
 
 export default function Testimonials() {
@@ -67,6 +68,7 @@ export default function Testimonials() {
   const eyebrowRef = useRef<HTMLParagraphElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const captionRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
@@ -103,19 +105,30 @@ export default function Testimonials() {
       return gsap.to(card, {
         ...targetFor(offset),
         duration: motionDuration(0.7),
-        ease: "back.out(1.4)",
+        ease: "power3.out",
         overwrite: "auto",
       });
     });
 
+    const captionTween = captionRef.current
+      ? gsap.fromTo(
+          captionRef.current,
+          { y: 10, opacity: 0 },
+          { y: 0, opacity: 1, duration: motionDuration(0.5), ease: "power2.out", overwrite: "auto" }
+        )
+      : undefined;
+
     return () => {
       tweens.forEach((tween) => tween?.kill());
+      captionTween?.kill();
     };
   }, [activeIndex]);
 
   const goTo = (delta: number) => {
     setActiveIndex((current) => (current + delta + TOTAL) % TOTAL);
   };
+
+  const active = TESTIMONIALS[activeIndex];
 
   return (
     <section id="testimonials" ref={sectionRef} className={styles.section}>
@@ -127,32 +140,77 @@ export default function Testimonials() {
           What clients say when the project&rsquo;s over.
         </h2>
       </div>
+
       <div className={styles.stage}>
-        <div className={styles.track}>
-          {TESTIMONIALS.map((testimonial, i) => (
-            <div
-              key={testimonial.name}
-              ref={(el) => {
-                cardRefs.current[i] = el;
-              }}
-              className={`${styles.card} ${i === activeIndex ? styles.cardActive : ""}`}
-            >
-              <p className={styles.quote}>&ldquo;{testimonial.quote}&rdquo;</p>
-              <div className={styles.byline}>
-                <span className={styles.name}>{testimonial.name}</span>
-                <span className={styles.role}>{testimonial.role}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className={styles.controls}>
-        <button type="button" className={styles.chevron} onClick={() => goTo(-1)} aria-label="Previous testimonial">
+        <div className={styles.floorGlow} aria-hidden="true" />
+
+        <button
+          type="button"
+          className={`${styles.chevron} ${styles.chevronLeft}`}
+          onClick={() => goTo(-1)}
+          aria-label="Previous testimonial"
+        >
           ‹
         </button>
-        <button type="button" className={styles.chevron} onClick={() => goTo(1)} aria-label="Next testimonial">
+
+        <div className={styles.viewport}>
+          <div className={styles.track}>
+            {TESTIMONIALS.map((testimonial, i) => (
+              <div
+                ref={(el) => {
+                  cardRefs.current[i] = el;
+                }}
+                className={styles.cardWrap}
+              >
+                <p className={`${styles.cardLabel} ${i === activeIndex ? styles.cardLabelActive : ""}`}>
+                  {testimonial.name}
+                </p>
+                <div
+                  className={`${styles.card} ${i === activeIndex ? styles.cardActive : ""}`}
+                  onClick={() => setActiveIndex(i)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") setActiveIndex(i);
+                  }}
+                >
+                  <p className={styles.quote}>&ldquo;{testimonial.quote}&rdquo;</p>
+                  <span className={styles.role}>{testimonial.role}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className={`${styles.chevron} ${styles.chevronRight}`}
+          onClick={() => goTo(1)}
+          aria-label="Next testimonial"
+        >
           ›
         </button>
+      </div>
+
+      <div className={styles.footer}>
+        <span className={styles.counter}>
+          {pad(activeIndex + 1)} / {pad(TOTAL)}
+        </span>
+        <div ref={captionRef} className={styles.caption}>
+          <h3 className={styles.captionName}>{active.name}</h3>
+          <p className={styles.captionRole}>{active.role}</p>
+        </div>
+        <div className={styles.dots}>
+          {TESTIMONIALS.map((testimonial, i) => (
+            <button
+              key={testimonial.name}
+              type="button"
+              className={`${styles.dot} ${i === activeIndex ? styles.dotActive : ""}`}
+              onClick={() => setActiveIndex(i)}
+              aria-label={`Go to testimonial from ${testimonial.name}`}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

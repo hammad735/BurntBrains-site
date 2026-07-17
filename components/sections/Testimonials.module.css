@@ -1,4 +1,5 @@
 .section {
+  position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -6,7 +7,9 @@
   justify-content: center;
   gap: 3rem;
   padding: 6rem clamp(1.5rem, 6vw, 6rem);
-  background: transparent;
+  background: radial-gradient(120% 90% at 50% 35%, rgba(179, 64, 31, 0.14), transparent 60%),
+    linear-gradient(180deg, rgba(8, 3, 2, 0.88) 0%, rgba(6, 2, 1, 0.96) 100%);
+  overflow: hidden;
 }
 
 .header {
@@ -29,100 +32,218 @@
   line-height: 1.15;
   font-weight: 600;
   letter-spacing: -0.02em;
+  color: #f3e9dd;
 }
 
 .stage {
   position: relative;
-  width: min(60rem, 100%);
-  height: 22rem;
-  perspective: 1400px;
+  width: min(64rem, 100%);
+  height: 24rem;
+}
+
+.floorGlow {
+  position: absolute;
+  left: 50%;
+  bottom: -1.5rem;
+  transform: translateX(-50%);
+  width: 70%;
+  height: 8rem;
+  background: radial-gradient(ellipse at center, rgba(255, 122, 42, 0.35), rgba(179, 64, 31, 0.12) 45%, transparent 75%);
+  filter: blur(24px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
 
 .track {
   position: relative;
   width: 100%;
   height: 100%;
-  transform-style: preserve-3d;
+}
+
+.cardWrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 16rem;
+  will-change: transform, opacity;
+}
+
+.cardLabel {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(243, 233, 221, 0.4);
+  transition: color 0.4s ease;
+}
+
+.cardLabelActive {
+  color: var(--flame-a);
 }
 
 .card {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(26rem, 80vw);
-  height: 100%;
-  padding: 2.25rem;
+  width: 100%;
+  height: 15rem;
+  padding: 2rem 1.75rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border-radius: 6px;
+  border-radius: 14px;
   border: 1px solid rgba(243, 233, 221, 0.12);
-  background: rgba(243, 233, 221, 0.03);
-  will-change: transform;
-  backface-visibility: hidden;
+  background: rgba(243, 233, 221, 0.035);
+  box-shadow: 0 20px 45px -25px rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+  transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
 .cardActive {
-  background: linear-gradient(155deg, var(--flame-a), var(--dust-cool) 80%);
+  background: linear-gradient(155deg, var(--flame-a), var(--dust-cool) 85%);
   border-color: transparent;
+  box-shadow: 0 25px 60px -20px rgba(255, 122, 42, 0.45), 0 8px 24px -8px rgba(255, 122, 42, 0.3);
 }
 
 .quote {
   margin: 0;
-  font-size: 1.1rem;
-  line-height: 1.5;
-  color: rgba(243, 233, 221, 0.9);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: rgba(243, 233, 221, 0.85);
 }
 
 .cardActive .quote {
   color: #1a0a04;
 }
 
-.byline {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.name {
-  font-weight: 600;
-}
-
-.cardActive .name {
-  color: #1a0a04;
-}
-
 .role {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   letter-spacing: 0.03em;
-  color: rgba(243, 233, 221, 0.6);
+  color: rgba(243, 233, 221, 0.5);
 }
 
 .cardActive .role {
   color: rgba(26, 10, 4, 0.7);
 }
 
-.controls {
-  display: flex;
-  gap: 1rem;
-}
-
 .chevron {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
   height: 2.75rem;
   width: 2.75rem;
   border-radius: 999px;
-  border: 1px solid rgba(243, 233, 221, 0.2);
-  background: transparent;
+  border: 1px solid rgba(243, 233, 221, 0.15);
+  background: rgba(20, 10, 6, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   color: #f3e9dd;
   cursor: pointer;
   font-size: 1.1rem;
-  transition: border-color 0.3s ease, color 0.3s ease;
+  transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease;
 }
 
 .chevron:hover {
   border-color: var(--flame-a);
   color: var(--flame-a);
+  background: rgba(255, 122, 42, 0.1);
+}
+
+.chevronLeft {
+  left: -0.5rem;
+}
+
+.chevronRight {
+  right: -0.5rem;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.counter {
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  color: rgba(243, 233, 221, 0.45);
+  font-weight: 600;
+}
+
+.caption {
+  text-align: center;
+}
+
+.captionName {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  background: linear-gradient(120deg, var(--flame-b), var(--flame-a) 60%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.captionRole {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: rgba(243, 233, 221, 0.55);
+}
+
+.dots {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.dot {
+  height: 6px;
+  width: 6px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(243, 233, 221, 0.25);
+  cursor: pointer;
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dot:hover {
+  background: rgba(243, 233, 221, 0.5);
+}
+
+.dotActive {
+  width: 22px;
+  background: var(--flame-a);
+}
+
+@media (max-width: 640px) {
+  .cardWrap {
+    width: 12.5rem;
+  }
+
+  .card {
+    height: 17rem;
+    padding: 1.5rem 1.25rem;
+  }
+
+  .chevron {
+    display: none;
+  }
 }
