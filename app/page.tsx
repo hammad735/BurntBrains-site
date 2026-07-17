@@ -1,4 +1,5 @@
 import CosmicDustScene from "@/components/cosmic-dust/CosmicDustSceneLoader";
+import Navbar from "@/components/layout/Navbar";
 import Hero from "@/components/sections/Hero";
 import Services from "@/components/sections/Services";
 import OurClients from "@/components/sections/OurClients";
@@ -10,6 +11,7 @@ export default function Home() {
   return (
     <>
       <CosmicDustScene />
+      <Navbar />
       <main id="content">
         <Hero />
         <Services />
