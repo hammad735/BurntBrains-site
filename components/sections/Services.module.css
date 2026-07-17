@@ -53,21 +53,38 @@
   will-change: transform;
 }
 
+/* Even larger card dimensions and balanced interior spacing */
 .card {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  width: min(20rem, 70vw);
+  gap: 1.75rem;
+  width: min(28rem, 85vw); /* Scaled up from 24rem */
   flex-shrink: 0;
-  padding: 2rem;
+  padding: 3rem 2.5rem; /* Increased padding to match larger size */
   border: 1px solid rgba(243, 233, 221, 0.12);
-  border-radius: 4px;
+  border-radius: 6px;
   background: rgba(243, 233, 221, 0.03);
+  transition: background 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+              border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+              box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Strong glowing hover state with brand orange */
+.card:hover {
+  border-color: rgba(255, 122, 42, 0.6);
+  background: radial-gradient(
+    circle at 10% 10%, 
+    rgba(255, 122, 42, 0.18) 0%, 
+    rgba(255, 122, 42, 0.04) 50%, 
+    rgba(243, 233, 221, 0.02) 100%
+  );
+  box-shadow: 0 15px 45px rgba(255, 122, 42, 0.25), 
+              inset 0 0 15px rgba(255, 122, 42, 0.05);
 }
 
 .icon {
-  height: 3rem;
-  width: 3rem;
+  height: 3.5rem; /* Slightly larger icon wrapper for layout balance */
+  width: 3.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -81,13 +98,13 @@
 
 .cardTitle {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.35rem; /* Adjusted typography scale for larger cards */
   font-weight: 600;
 }
 
 .cardBody {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
+  font-size: 0.95rem; /* Slightly larger body text */
+  line-height: 1.6;
   color: rgba(243, 233, 221, 0.65);
 }

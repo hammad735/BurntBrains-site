@@ -61,14 +61,12 @@ export default function Services() {
       }
     );
 
-    let horizontalTween: gsap.core.Tween | undefined;
-    if (!prefersReducedMotion()) {
-      // Static, computed-once distance: a function-valued end/x recalculated on every
-      // ScrollTrigger refresh can feed back on itself once pinning toggles the scrollbar
-      // (pin changes document height -> scrollbar shows/hides -> clientWidth changes ->
-      // refresh fires again), pegging the main thread and freezing scroll entirely.
-      const scrollDistance = Math.max(track.scrollWidth - section.clientWidth, 0) + 96;
-      horizontalTween = gsap.to(track, {
+    // FIX: Calculate distance against the actual parent viewport width (which respects CSS padding)
+    function buildHorizontalTween() {
+      const viewportWidth = track!.parentElement?.clientWidth || section!.clientWidth;
+      const scrollDistance = Math.max(track!.scrollWidth - viewportWidth, 0) + 48; // Accurate viewport distance with 48px end-gap
+
+      return gsap.to(track, {
         x: -scrollDistance,
         ease: "none",
         scrollTrigger: {
@@ -81,6 +79,30 @@ export default function Services() {
       });
     }
 
+    let horizontalTween: gsap.core.Tween | undefined;
+    let resizeTimeout: ReturnType<typeof setTimeout> | undefined;
+
+    function handleResize() {
+      clearTimeout(resizeTimeout);
+      // Debounced, and only rebuilds on a real window resize - never on ScrollTrigger's own
+      // refresh cycle. The distance is a plain number computed once at build time (not a
+      // function GSAP re-evaluates on refresh), which is what keeps this safe from the
+      // pin -> document height change -> scrollbar toggle -> clientWidth change -> refresh
+      // feedback loop described above: we only ever rebuild in response to a genuine
+      // window "resize" event, which scrollbar visibility alone does not fire.
+      resizeTimeout = setTimeout(() => {
+        horizontalTween?.scrollTrigger?.kill();
+        horizontalTween?.kill();
+        gsap.set(track, { x: 0 });
+        horizontalTween = buildHorizontalTween();
+      }, 200);
+    }
+
+    if (!prefersReducedMotion()) {
+      horizontalTween = buildHorizontalTween();
+      window.addEventListener("resize", handleResize);
+    }
+
     return () => {
       stopEyebrow();
       stopHeadline();
@@ -88,6 +110,8 @@ export default function Services() {
       sweepTween.kill();
       horizontalTween?.scrollTrigger?.kill();
       horizontalTween?.kill();
+      window.removeEventListener("resize", handleResize);
+      clearTimeout(resizeTimeout);
     };
   }, []);
 
@@ -107,7 +131,7 @@ export default function Services() {
           {SERVICES.map((service) => (
             <div key={service.slug} className={styles.card}>
               <span className={styles.icon}>
-                <Image src={`/Assets/Services/${service.slug}.png`} alt="" width={48} height={48} />
+                <Image src={`/Assets/Services/${service.slug}.png`} alt="" width={56} height={56} />
               </span>
               <h3 className={styles.cardTitle}>{service.title}</h3>
               <p className={styles.cardBody}>{service.body}</p>
