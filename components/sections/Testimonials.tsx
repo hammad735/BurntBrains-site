@@ -90,6 +90,7 @@ export default function Testimonials() {
       from: { y: 20, opacity: 0 },
       to: { y: 0, opacity: 1, duration: 0.6 },
       start: "top 85%",
+      toggleActions: "play none none none",
     });
 
     return () => {

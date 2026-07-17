@@ -3,65 +3,100 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 3rem;
   padding: 6rem clamp(1.5rem, 6vw, 6rem);
   background: transparent;
 }
 
-.header {
-  max-width: 40rem;
+.grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 4rem;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* --- Sidebar info --- */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
 }
 
 .eyebrow {
-  margin: 0 0 1rem;
+  margin: 0;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #ff7a2a;
+  color: var(--flame-a);
 }
 
-.headline {
-  margin: 0;
-  font-size: clamp(2.25rem, 5vw, 4rem);
-  line-height: 1.1;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
-  max-width: 34rem;
-}
-
-.field {
-  position: relative;
+.infoBlock {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.label {
-  font-size: 0.8rem;
-  letter-spacing: 0.05em;
+.infoLabel {
+  font-size: 0.75rem;
   text-transform: uppercase;
-  color: rgba(243, 233, 221, 0.5);
+  letter-spacing: 0.15em;
+  color: rgba(243, 233, 221, 0.4);
 }
 
-.input {
+.infoValue {
+  font-size: 1.05rem;
+  color: #f3e9dd;
+  transition: color 0.3s ease;
+}
+
+.infoValue:hover {
+  color: var(--flame-a);
+}
+
+/* --- Mad-libs inline form --- */
+.formCanvas {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.formRow {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  width: 100%;
+}
+
+.staticText {
+  font-size: clamp(1.75rem, 3.5vw, 3rem);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: #f3e9dd;
+}
+
+.inputWrap {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  display: inline-flex;
+}
+
+.inlineInput {
+  flex: 1;
   background: transparent;
   border: none;
   border-bottom: 1px solid rgba(243, 233, 221, 0.25);
-  padding: 0.5rem 0.1rem;
-  font-size: 1.1rem;
+  font-size: clamp(1.1rem, 2vw, 1.8rem);
   font-family: inherit;
-  color: #f3e9dd;
-  resize: none;
+  color: #ffffff;
+  padding: 0.25rem 0.1rem;
 }
 
-.input:focus {
+.inlineInput:focus {
   outline: none;
 }
 
@@ -73,6 +108,44 @@
   height: 2px;
   width: 0%;
   background: var(--flame-a);
+}
+
+/* --- Interest pills --- */
+.interestRow {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin: 1rem 0;
+  width: 100%;
+}
+
+.pillBox {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.pill {
+  padding: 0.65rem 1.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 233, 221, 0.2);
+  background: transparent;
+  color: #f3e9dd;
+  font-size: 0.9rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pill:hover {
+  border-color: rgba(255, 122, 42, 0.6);
+  background: rgba(255, 122, 42, 0.06);
+}
+
+.pillActive {
+  background: var(--flame-a) !important;
+  color: var(--bg) !important;
+  border-color: var(--flame-a) !important;
 }
 
 .submit {
@@ -91,5 +164,16 @@
 
 .submit:hover {
   background: var(--flame-a);
-  color: #1a0a04;
+  color: var(--bg);
+}
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .section {
+    padding: 4rem 2rem;
+  }
 }

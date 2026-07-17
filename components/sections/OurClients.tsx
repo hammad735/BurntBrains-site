@@ -69,6 +69,7 @@ export default function OurClients() {
       from: { y: 20, opacity: 0 },
       to: { y: 0, opacity: 1, duration: 0.6 },
       start: "top 75%",
+      toggleActions: "play none none none",
     });
 
     let marquee: gsap.core.Tween | undefined;

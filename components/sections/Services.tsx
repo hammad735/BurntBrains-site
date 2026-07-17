@@ -48,6 +48,7 @@ export default function Services() {
       from: { y: 20, opacity: 0 },
       to: { y: 0, opacity: 1, duration: 0.6 },
       start: "top 85%",
+      toggleActions: "play none none none",
     });
 
     const sweepTween = gsap.fromTo(

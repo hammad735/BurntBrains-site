@@ -35,6 +35,7 @@ export default function OurTeam() {
       targets: headlineRef.current,
       from: { y: 20, opacity: 0 },
       to: { y: 0, opacity: 1, duration: 0.6 },
+      toggleActions: "play none none none",
     });
 
     // eslint-disable-next-line react-hooks/rules-of-hooks -- not a real hook, see CLAUDE.md

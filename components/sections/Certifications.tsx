@@ -44,18 +44,41 @@ export default function Certifications() {
 
     const cleanups: Array<() => void> = [];
 
-    // Two scrubbed timelines, each tied directly to the scroll position of the element it
-    // reveals — not the section as a whole, since the card grid sits well below the section's
-    // top and would otherwise finish animating before it ever scrolls into view. Scrubbing
-    // means progress == scroll position, so scrolling back up un-plays it in reverse for free.
-    const headerTl = gsap.timeline({
-      scrollTrigger: { trigger: section, start: "top 90%", end: "top 40%", scrub: 1 },
-    });
-    headerTl.fromTo(eyebrowRef.current, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3 }, 0);
-    headerTl.fromTo(headlineRef.current, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3 }, 0.12);
+    // Scrubbed tween tied directly to the scroll position of the element it reveals — not the
+    // section as a whole, since the card grid sits well below the section's top and would
+    // otherwise finish animating before it ever scrolls into view. Scrubbing means progress ==
+    // scroll position, so scrolling back up un-plays it in reverse for free.
+    const eyebrowTween = gsap.fromTo(
+      eyebrowRef.current,
+      { y: 20, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.3,
+        scrollTrigger: { trigger: section, start: "top 90%", end: "top 40%", scrub: 1 },
+      }
+    );
     cleanups.push(() => {
-      headerTl.scrollTrigger?.kill();
-      headerTl.kill();
+      eyebrowTween.scrollTrigger?.kill();
+      eyebrowTween.kill();
+    });
+
+    // Unlike the eyebrow, the heading plays forward once on first entry and then stays put —
+    // scrolling back up must not reverse or reset it.
+    const headlineTween = gsap.fromTo(
+      headlineRef.current,
+      { y: 20, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.6,
+        ease: "power3.out",
+        scrollTrigger: { trigger: section, start: "top 85%", toggleActions: "play none none none" },
+      }
+    );
+    cleanups.push(() => {
+      headlineTween.scrollTrigger?.kill();
+      headlineTween.kill();
     });
 
     const cardsTl = gsap.timeline({

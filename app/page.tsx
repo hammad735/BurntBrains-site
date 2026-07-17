@@ -1,5 +1,6 @@
 import CosmicDustScene from "@/components/cosmic-dust/CosmicDustSceneLoader";
 import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
 import Hero from "@/components/sections/Hero";
 import Services from "@/components/sections/Services";
 import Impact from "@/components/sections/Impact";
@@ -24,6 +25,7 @@ export default function Home() {
         <Certifications />
         <ContactUs />
       </main>
+      <Footer />
     </>
   );
 }
