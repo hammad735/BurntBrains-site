@@ -1,0 +1,128 @@
+.section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+  padding: 6rem clamp(1.5rem, 6vw, 6rem);
+  background: transparent;
+}
+
+.header {
+  max-width: 40rem;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--flame-b);
+}
+
+.headline {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.stage {
+  position: relative;
+  width: min(60rem, 100%);
+  height: 22rem;
+  perspective: 1400px;
+}
+
+.track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(26rem, 80vw);
+  height: 100%;
+  padding: 2.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 6px;
+  border: 1px solid rgba(243, 233, 221, 0.12);
+  background: rgba(243, 233, 221, 0.03);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.cardActive {
+  background: linear-gradient(155deg, var(--flame-a), var(--dust-cool) 80%);
+  border-color: transparent;
+}
+
+.quote {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: rgba(243, 233, 221, 0.9);
+}
+
+.cardActive .quote {
+  color: #1a0a04;
+}
+
+.byline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.cardActive .name {
+  color: #1a0a04;
+}
+
+.role {
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  color: rgba(243, 233, 221, 0.6);
+}
+
+.cardActive .role {
+  color: rgba(26, 10, 4, 0.7);
+}
+
+.controls {
+  display: flex;
+  gap: 1rem;
+}
+
+.chevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  width: 2.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 233, 221, 0.2);
+  background: transparent;
+  color: #f3e9dd;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: border-color 0.3s ease, color 0.3s ease;
+}
+
+.chevron:hover {
+  border-color: var(--flame-a);
+  color: var(--flame-a);
+}
