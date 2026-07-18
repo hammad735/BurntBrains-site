@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import styles from "./Footer.module.css";
 import { getLenis } from "@/lib/scroll/lenis";
 import { useScrollReveal } from "@/lib/scroll/useScrollReveal";
@@ -19,6 +20,13 @@ const SOCIALS = [
 
 export default function Footer() {
   const footerRef = useRef<HTMLElement>(null);
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+
+  // On any page other than the homepage, hash links (e.g. "#contact") need to
+  // become cross-page links (e.g. "/#contact") so they navigate back to the
+  // homepage section instead of scrolling a section that doesn't exist here.
+  const resolveHref = (href: string) => (isHome || !href.startsWith("#") ? href : `/${href}`);
 
   useEffect(() => {
     const footer = footerRef.current;
@@ -58,7 +66,7 @@ export default function Footer() {
 
         <div className={`${styles.actionDeck} ${styles.animate}`}>
           {ACTIONS.map(({ href, label }) => (
-            <a key={label} href={href} className={styles.actionBtn} onClick={handleAnchorClick}>
+            <a key={label} href={resolveHref(href)} className={styles.actionBtn} onClick={handleAnchorClick}>
               {label}
             </a>
           ))}

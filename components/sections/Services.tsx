@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import gsap from "gsap";
 import styles from "./Services.module.css";
 import { useScrollReveal } from "@/lib/scroll/useScrollReveal";
@@ -130,13 +131,29 @@ export default function Services() {
       <div className={styles.viewport}>
         <div ref={trackRef} className={styles.track}>
           {SERVICES.map((service) => (
-            <div key={service.slug} className={styles.card}>
+            <Link
+              key={service.slug}
+              href={`/services/${service.slug}`}
+              className={styles.card}
+              aria-label={`View ${service.title} service`}
+            >
               <span className={styles.icon}>
                 <Image src={`/Assets/Services/${service.slug}.png`} alt="" width={56} height={56} />
               </span>
               <h3 className={styles.cardTitle}>{service.title}</h3>
               <p className={styles.cardBody}>{service.body}</p>
-            </div>
+              <span className={styles.cardArrow} aria-hidden="true">
+                <svg width="34" height="14" viewBox="0 0 34 14" fill="none">
+                  <path
+                    d="M0 7H32M32 7L26 1M32 7L26 13"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            </Link>
           ))}
         </div>
       </div>

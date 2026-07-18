@@ -158,6 +158,7 @@ export default function Testimonials() {
           <div className={styles.track}>
             {TESTIMONIALS.map((testimonial, i) => (
               <div
+                key={testimonial.name}
                 ref={(el) => {
                   cardRefs.current[i] = el;
                 }}

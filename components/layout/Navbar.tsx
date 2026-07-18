@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import styles from "./Navbar.module.css";
 import { getLenis } from "@/lib/scroll/lenis";
 
@@ -14,8 +15,17 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const headerRef = useRef<HTMLElement>(null);
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+
+  // On any page other than the homepage, these are cross-page hash links
+  // (e.g. "/#hero") so the browser/router can navigate there and land on
+  // the section; the click-to-scroll handling below only applies at home.
+  const resolveHref = (hash: string) => (isHome ? hash : `/${hash}`);
 
   useEffect(() => {
+    if (!isHome) return;
+
     const lenis = getLenis();
     const header = headerRef.current;
     if (!header) return;
@@ -56,11 +66,11 @@ export default function Navbar() {
       header.removeEventListener("click", handleClick);
       observer.disconnect();
     };
-  }, []);
+  }, [isHome]);
 
   return (
     <header ref={headerRef} className={styles.header}>
-      <a href="#hero" className={styles.logo}>
+      <a href={resolveHref("#hero")} className={styles.logo}>
         Burnt Brains
       </a>
 
@@ -68,8 +78,8 @@ export default function Navbar() {
         {NAV_LINKS.map(({ href, label }) => (
           <a
             key={href}
-            href={href}
-            className={`${styles.navLink} ${href === "#hero" ? styles.active : ""}`}
+            href={resolveHref(href)}
+            className={`${styles.navLink} ${isHome && href === "#hero" ? styles.active : ""}`}
           >
             {label}
           </a>
@@ -77,7 +87,7 @@ export default function Navbar() {
       </nav>
 
       <div className={styles.headerRight}>
-        <a href="#contact" className={styles.cta}>
+        <a href={resolveHref("#contact")} className={styles.cta}>
           Inquire
         </a>
       </div>
