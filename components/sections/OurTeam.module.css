@@ -66,24 +66,115 @@
   aspect-ratio: 4 / 5;
   border-radius: 2px;
   background: linear-gradient(160deg, var(--dust-cool), var(--bg) 70%);
+  will-change: clip-path;
 }
 
-.monogram {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: rgba(243, 233, 221, 0.35);
+.portraitImage {
+  position: relative;
+  z-index: 1;
+  object-fit: cover;
+  object-position: top center;
   transform: scale(1);
   transition: transform 0.5s ease;
 }
 
-.card:hover .monogram {
-  transform: scale(1.15);
+.card:hover .portraitImage {
+  transform: scale(1.08);
+}
+
+/* Top-left brightness flare unfold — dual glow pass synced to the portrait's clip-path
+   reveal via matching duration/easing/stagger. See teamCardsStyling.md. */
+.ambientGlow,
+.brightnessFlare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ambientGlow {
+  z-index: 2;
+  background: radial-gradient(
+    circle at 6% 4%,
+    rgba(255, 205, 130, 0.95),
+    rgba(255, 122, 42, 0.45) 36%,
+    transparent 68%
+  );
+  mix-blend-mode: screen;
+  filter: blur(18px);
+}
+
+.brightnessFlare {
+  z-index: 3;
+  background: linear-gradient(
+    128deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.95) 49%,
+    rgba(255, 172, 96, 0.9) 53%,
+    transparent 63%
+  );
+  mix-blend-mode: color-dodge;
+  filter: brightness(2.5);
+}
+
+.card.revealed .ambientGlow {
+  animation: teamAmbientGlow 1.3s cubic-bezier(0.05, 0.9, 0.1, 1) both;
+  animation-delay: calc(var(--stagger-index, 0) * 0.15s);
+}
+
+.card.revealed .brightnessFlare {
+  animation: teamBrightnessFlare 1.3s cubic-bezier(0.05, 0.9, 0.1, 1) both;
+  animation-delay: calc(var(--stagger-index, 0) * 0.15s);
+}
+
+.card.revealed .portraitImage {
+  animation: teamPortraitSettle 1.3s cubic-bezier(0.05, 0.9, 0.1, 1) both;
+  animation-delay: calc(var(--stagger-index, 0) * 0.15s);
+}
+
+@keyframes teamAmbientGlow {
+  0% {
+    opacity: 0;
+    transform: translate3d(-35%, -35%, 0) scale(0.7);
+  }
+  38% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(45%, 45%, 0) scale(1.2);
+  }
+}
+
+@keyframes teamBrightnessFlare {
+  0% {
+    opacity: 0;
+    transform: translate3d(-130%, -130%, 0);
+  }
+  42% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(130%, 130%, 0);
+  }
+}
+
+@keyframes teamPortraitSettle {
+  0% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.revealed .ambientGlow,
+  .card.revealed .brightnessFlare,
+  .card.revealed .portraitImage {
+    animation: none;
+  }
 }
 
 .name {

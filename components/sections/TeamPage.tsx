@@ -1,0 +1,120 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import type { CSSProperties } from "react";
+import Image from "next/image";
+import teamStyles from "./OurTeam.module.css";
+import styles from "./TeamPage.module.css";
+import { useScrollReveal } from "@/lib/scroll/useScrollReveal";
+import { ScrollTrigger, FLARE_UNFOLD_EASE } from "@/lib/scroll/scrollTriggers";
+import { prefersReducedMotion } from "@/lib/motion/reducedMotion";
+import { TEAM_MEMBERS } from "@/lib/data/team";
+import {
+  TEAM_CARD_CLIP_HIDDEN,
+  TEAM_CARD_CLIP_VISIBLE,
+  TEAM_CARD_UNFOLD_DURATION,
+  TEAM_CARD_STAGGER,
+} from "@/lib/motion/teamCardUnfold";
+
+export default function TeamPage() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
+  const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const portraitRefs = useRef<Array<HTMLDivElement | null>>([]);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const cards = cardRefs.current.filter((el): el is HTMLDivElement => el !== null);
+    const portraits = portraitRefs.current.filter((el): el is HTMLDivElement => el !== null);
+    if (!section || cards.length === 0) return;
+
+    // eslint-disable-next-line react-hooks/rules-of-hooks -- not a real hook, see CLAUDE.md
+    const stopHeadline = useScrollReveal({
+      trigger: section,
+      targets: headlineRef.current,
+      from: { y: 20, opacity: 0 },
+      to: { y: 0, opacity: 1, duration: 0.6 },
+      toggleActions: "play none none none",
+    });
+
+    // eslint-disable-next-line react-hooks/rules-of-hooks -- not a real hook, see CLAUDE.md
+    const stopGrid = useScrollReveal({
+      trigger: section,
+      targets: cards,
+      from: { y: 60, opacity: 0 },
+      to: { y: 0, opacity: 1, duration: 0.7 },
+      start: "top 80%",
+      stagger: 0.15,
+    });
+
+    // eslint-disable-next-line react-hooks/rules-of-hooks -- not a real hook, see CLAUDE.md
+    const stopPortraits = useScrollReveal({
+      trigger: section,
+      targets: portraits,
+      from: { clipPath: TEAM_CARD_CLIP_HIDDEN },
+      to: { clipPath: TEAM_CARD_CLIP_VISIBLE, duration: TEAM_CARD_UNFOLD_DURATION, ease: FLARE_UNFOLD_EASE },
+      start: "top 80%",
+      stagger: TEAM_CARD_STAGGER,
+    });
+
+    const glowTrigger = prefersReducedMotion()
+      ? undefined
+      : ScrollTrigger.create({
+          trigger: section,
+          start: "top 80%",
+          onEnter: () => cards.forEach((el) => el.classList.add(teamStyles.revealed)),
+          onEnterBack: () => cards.forEach((el) => el.classList.add(teamStyles.revealed)),
+          onLeave: () => cards.forEach((el) => el.classList.remove(teamStyles.revealed)),
+          onLeaveBack: () => cards.forEach((el) => el.classList.remove(teamStyles.revealed)),
+        });
+
+    return () => {
+      stopHeadline();
+      stopGrid();
+      stopPortraits();
+      glowTrigger?.kill();
+    };
+  }, []);
+
+  return (
+    <section ref={sectionRef} className={styles.section}>
+      <div className={styles.header}>
+        <p className={styles.eyebrow}>Our team</p>
+        <h1 ref={headlineRef} className={styles.headline}>
+          Different skills. One standard.
+        </h1>
+      </div>
+      <div className={teamStyles.grid}>
+        {TEAM_MEMBERS.map((member, i) => (
+          <div
+            key={member.name}
+            ref={(el) => {
+              cardRefs.current[i] = el;
+            }}
+            className={teamStyles.card}
+            style={{ "--stagger-index": i } as CSSProperties}
+          >
+            <div
+              ref={(el) => {
+                portraitRefs.current[i] = el;
+              }}
+              className={teamStyles.portrait}
+            >
+              <Image
+                src={member.image}
+                alt={member.name}
+                fill
+                sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 25vw"
+                className={teamStyles.portraitImage}
+              />
+              <div className={teamStyles.ambientGlow} />
+              <div className={teamStyles.brightnessFlare} />
+            </div>
+            <p className={teamStyles.name}>{member.name}</p>
+            <p className={teamStyles.role}>{member.role}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

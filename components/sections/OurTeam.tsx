@@ -1,32 +1,31 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { CSSProperties } from "react";
+import Image from "next/image";
 import styles from "./OurTeam.module.css";
 import { useScrollReveal } from "@/lib/scroll/useScrollReveal";
 import { useSectionExit } from "@/lib/scroll/useSectionExit";
-
-const TEAM = [
-  { name: "Rae Solberg", role: "Studio Lead" },
-  { name: "Marcus Oyelaran", role: "Design Director" },
-  { name: "Priya Ashcombe", role: "Engineering Lead" },
-  { name: "Dev Whitlock", role: "Motion Designer" },
-];
-
-function monogramFor(name: string): string {
-  return name
-    .split(" ")
-    .map((part) => part.charAt(0))
-    .join("");
-}
+import { ScrollTrigger, FLARE_UNFOLD_EASE } from "@/lib/scroll/scrollTriggers";
+import { prefersReducedMotion } from "@/lib/motion/reducedMotion";
+import { FEATURED_TEAM_MEMBERS } from "@/lib/data/team";
+import {
+  TEAM_CARD_CLIP_HIDDEN,
+  TEAM_CARD_CLIP_VISIBLE,
+  TEAM_CARD_UNFOLD_DURATION,
+  TEAM_CARD_STAGGER,
+} from "@/lib/motion/teamCardUnfold";
 
 export default function OurTeam() {
   const sectionRef = useRef<HTMLElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const portraitRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   useEffect(() => {
     const section = sectionRef.current;
     const cards = cardRefs.current.filter((el): el is HTMLDivElement => el !== null);
+    const portraits = portraitRefs.current.filter((el): el is HTMLDivElement => el !== null);
     if (!section || cards.length === 0) return;
 
     // eslint-disable-next-line react-hooks/rules-of-hooks -- not a real hook, see CLAUDE.md
@@ -49,11 +48,34 @@ export default function OurTeam() {
     });
 
     // eslint-disable-next-line react-hooks/rules-of-hooks -- not a real hook, see CLAUDE.md
+    const stopPortraits = useScrollReveal({
+      trigger: section,
+      targets: portraits,
+      from: { clipPath: TEAM_CARD_CLIP_HIDDEN },
+      to: { clipPath: TEAM_CARD_CLIP_VISIBLE, duration: TEAM_CARD_UNFOLD_DURATION, ease: FLARE_UNFOLD_EASE },
+      start: "top 80%",
+      stagger: TEAM_CARD_STAGGER,
+    });
+
+    const glowTrigger = prefersReducedMotion()
+      ? undefined
+      : ScrollTrigger.create({
+          trigger: section,
+          start: "top 80%",
+          onEnter: () => cards.forEach((el) => el.classList.add(styles.revealed)),
+          onEnterBack: () => cards.forEach((el) => el.classList.add(styles.revealed)),
+          onLeave: () => cards.forEach((el) => el.classList.remove(styles.revealed)),
+          onLeaveBack: () => cards.forEach((el) => el.classList.remove(styles.revealed)),
+        });
+
+    // eslint-disable-next-line react-hooks/rules-of-hooks -- not a real hook, see CLAUDE.md
     const stopExit = useSectionExit({ trigger: section });
 
     return () => {
       stopHeadline();
       stopGrid();
+      stopPortraits();
+      glowTrigger?.kill();
       stopExit();
     };
   }, []);
@@ -67,16 +89,30 @@ export default function OurTeam() {
         </h2>
       </div>
       <div className={styles.grid}>
-        {TEAM.map((member, i) => (
+        {FEATURED_TEAM_MEMBERS.map((member, i) => (
           <div
             key={member.name}
             ref={(el) => {
               cardRefs.current[i] = el;
             }}
             className={styles.card}
+            style={{ "--stagger-index": i } as CSSProperties}
           >
-            <div className={styles.portrait}>
-              <span className={styles.monogram}>{monogramFor(member.name)}</span>
+            <div
+              ref={(el) => {
+                portraitRefs.current[i] = el;
+              }}
+              className={styles.portrait}
+            >
+              <Image
+                src={member.image}
+                alt={member.name}
+                fill
+                sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 25vw"
+                className={styles.portraitImage}
+              />
+              <div className={styles.ambientGlow} />
+              <div className={styles.brightnessFlare} />
             </div>
             <p className={styles.name}>{member.name}</p>
             <p className={styles.role}>{member.role}</p>
