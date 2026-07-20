@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "@/lib/scroll/scrollTriggers";
 import styles from "./Testimonials.module.css";
 import { useScrollReveal } from "@/lib/scroll/useScrollReveal";
-import { motionDuration } from "@/lib/motion/reducedMotion";
+import { prefersReducedMotion } from "@/lib/motion/reducedMotion";
 
 const TESTIMONIALS = [
   {
@@ -13,7 +14,7 @@ const TESTIMONIALS = [
     role: "VP Product, Nova",
   },
   {
-    quote: "The handoff was the smoothest we've had with an outside studio. Nothing got lost in translation.",
+    quote: "The handoff was the smoothest we've had with an outside vendor. Nothing got lost in translation.",
     name: "Sam Delacroix",
     role: "Eng Director, Ridge",
   },
@@ -40,48 +41,33 @@ const TESTIMONIALS = [
 ];
 
 const TOTAL = TESTIMONIALS.length;
-// xPercent spacing between neighboring cards, tuned to the card width/gap ratio in the CSS.
-const STEP = 112;
+const ANGLE_STEP = 360 / TOTAL;
+// Angular window (degrees either side of the top spot) over which a card grows/shrinks.
+const ACTIVE_THRESHOLD = ANGLE_STEP / 2;
 
-function shortestOffset(index: number, active: number): number {
-  let diff = index - active;
-  if (diff > TOTAL / 2) diff -= TOTAL;
-  if (diff < -TOTAL / 2) diff += TOTAL;
-  return diff;
+function radiusForWidth(width: number): number {
+  if (width < 640) return 105;
+  if (width < 1024) return 190;
+  return 250;
 }
 
-function targetFor(offset: number) {
-  const abs = Math.abs(offset);
-  const xPercent = -50 + offset * STEP;
-  if (abs === 0) return { xPercent, yPercent: -50, scale: 1.06, opacity: 1, zIndex: 30 };
-  if (abs === 1) return { xPercent, yPercent: -50, scale: 0.8, opacity: 0.5, zIndex: 20 };
-  if (abs === 2) return { xPercent, yPercent: -50, scale: 0.66, opacity: 0.2, zIndex: 10 };
-  return { xPercent, yPercent: -50, scale: 0.58, opacity: 0, zIndex: 0 };
-}
-
-function pad(n: number) {
-  return n.toString().padStart(2, "0");
+function normalizeAngle(deg: number): number {
+  let a = deg % 360;
+  if (a > 180) a -= 360;
+  if (a < -180) a += 360;
+  return a;
 }
 
 export default function Testimonials() {
   const sectionRef = useRef<HTMLElement>(null);
-  const eyebrowRef = useRef<HTMLParagraphElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
+  const wheelRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const captionRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
-
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- not a real hook, see CLAUDE.md
-    const stopEyebrow = useScrollReveal({
-      trigger: section,
-      targets: eyebrowRef.current,
-      from: { y: 20, opacity: 0 },
-      to: { y: 0, opacity: 1, duration: 0.6 },
-    });
 
     // eslint-disable-next-line react-hooks/rules-of-hooks -- not a real hook, see CLAUDE.md
     const stopHeadline = useScrollReveal({
@@ -94,125 +80,145 @@ export default function Testimonials() {
     });
 
     return () => {
-      stopEyebrow();
       stopHeadline();
     };
   }, []);
 
   useEffect(() => {
-    const tweens = cardRefs.current.map((card, i) => {
-      if (!card) return undefined;
-      const offset = shortestOffset(i, activeIndex);
-      return gsap.to(card, {
-        ...targetFor(offset),
-        duration: motionDuration(0.7),
-        ease: "power3.out",
-        overwrite: "auto",
+    const section = sectionRef.current;
+    const wheel = wheelRef.current;
+    const cards = cardRefs.current.filter((el): el is HTMLDivElement => el !== null);
+    if (!section || !wheel || cards.length === 0) return;
+
+    const layout = () => {
+      const radius = radiusForWidth(window.innerWidth);
+      cards.forEach((card, index) => {
+        const angle = ((index * ANGLE_STEP - 90) * Math.PI) / 180;
+        gsap.set(card, {
+          xPercent: -50,
+          yPercent: -50,
+          x: radius * Math.cos(angle),
+          y: radius * Math.sin(angle),
+          rotation: 0,
+        });
       });
+    };
+
+    layout();
+
+    const targetRotation = -(ANGLE_STEP * (TOTAL - 1));
+    const lastActiveIndex = { current: 0 };
+
+    const applyCardVisuals = (progress: number) => {
+      const wheelRotation = targetRotation * progress;
+      let closestIndex = 0;
+      let closestDist = Infinity;
+
+      cards.forEach((card, index) => {
+        const currentAngle = index * ANGLE_STEP - 90 + wheelRotation;
+        const dist = Math.abs(normalizeAngle(currentAngle + 90));
+        const t = 1 - Math.min(dist / ACTIVE_THRESHOLD, 1);
+
+        gsap.set(card, {
+          scale: 0.8 + 0.25 * t,
+          opacity: 0.2 + 0.8 * t,
+          filter: `blur(${3 * (1 - t)}px)`,
+        });
+        card.classList.toggle(styles.cardActive, t > 0.5);
+
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestIndex = index;
+        }
+      });
+
+      if (closestIndex !== lastActiveIndex.current) {
+        lastActiveIndex.current = closestIndex;
+        setActiveIndex(closestIndex);
+      }
+    };
+
+    applyCardVisuals(0);
+
+    if (prefersReducedMotion()) {
+      return;
+    }
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: () => `+=${TOTAL * 700}`,
+        pin: true,
+        scrub: 0.8,
+        snap: {
+          snapTo: 1 / (TOTAL - 1),
+          duration: { min: 0.25, max: 0.5 },
+          delay: 0.1,
+          ease: "power1.inOut",
+        },
+        onUpdate: (self) => applyCardVisuals(self.progress),
+      },
     });
 
-    const captionTween = captionRef.current
-      ? gsap.fromTo(
-          captionRef.current,
-          { y: 10, opacity: 0 },
-          { y: 0, opacity: 1, duration: motionDuration(0.5), ease: "power2.out", overwrite: "auto" }
-        )
-      : undefined;
+    tl.to(wheel, { rotation: targetRotation, ease: "none" }, 0);
+    cards.forEach((card) => {
+      tl.to(card, { rotation: -targetRotation, ease: "none" }, 0);
+    });
+
+    const handleResize = () => {
+      layout();
+      ScrollTrigger.refresh();
+    };
+    window.addEventListener("resize", handleResize);
 
     return () => {
-      tweens.forEach((tween) => tween?.kill());
-      captionTween?.kill();
+      window.removeEventListener("resize", handleResize);
+      tl.scrollTrigger?.kill();
+      tl.kill();
     };
-  }, [activeIndex]);
-
-  const goTo = (delta: number) => {
-    setActiveIndex((current) => (current + delta + TOTAL) % TOTAL);
-  };
-
-  const active = TESTIMONIALS[activeIndex];
+  }, []);
 
   return (
     <section id="testimonials" ref={sectionRef} className={styles.section}>
       <div className={styles.header}>
-        <p ref={eyebrowRef} className={styles.eyebrow}>
-          Testimonials
-        </p>
         <h2 ref={headlineRef} className={styles.headline}>
-          What clients say when the project&rsquo;s over.
+          Trusted by Industry Leaders
         </h2>
       </div>
 
-      <div className={styles.stage}>
-        <div className={styles.floorGlow} aria-hidden="true" />
+      <div className={styles.wheelStage}>
+        <div className={styles.orbitTrack} aria-hidden="true" />
 
-        <button
-          type="button"
-          className={`${styles.chevron} ${styles.chevronLeft}`}
-          onClick={() => goTo(-1)}
-          aria-label="Previous testimonial"
-        >
-          ‹
-        </button>
-
-        <div className={styles.viewport}>
-          <div className={styles.track}>
-            {TESTIMONIALS.map((testimonial, i) => (
-              <div
-                key={testimonial.name}
-                ref={(el) => {
-                  cardRefs.current[i] = el;
-                }}
-                className={styles.cardWrap}
-              >
-                <p className={`${styles.cardLabel} ${i === activeIndex ? styles.cardLabelActive : ""}`}>
-                  {testimonial.name}
-                </p>
-                <div
-                  className={`${styles.card} ${i === activeIndex ? styles.cardActive : ""}`}
-                  onClick={() => setActiveIndex(i)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") setActiveIndex(i);
-                  }}
-                >
-                  <p className={styles.quote}>&ldquo;{testimonial.quote}&rdquo;</p>
-                  <span className={styles.role}>{testimonial.role}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className={`${styles.chevron} ${styles.chevronRight}`}
-          onClick={() => goTo(1)}
-          aria-label="Next testimonial"
-        >
-          ›
-        </button>
-      </div>
-
-      <div className={styles.footer}>
-        <span className={styles.counter}>
-          {pad(activeIndex + 1)} / {pad(TOTAL)}
-        </span>
-        <div ref={captionRef} className={styles.caption}>
-          <h3 className={styles.captionName}>{active.name}</h3>
-          <p className={styles.captionRole}>{active.role}</p>
-        </div>
-        <div className={styles.dots}>
+        <div ref={wheelRef} className={styles.wheel}>
           {TESTIMONIALS.map((testimonial, i) => (
-            <button
+            <div
               key={testimonial.name}
-              type="button"
-              className={`${styles.dot} ${i === activeIndex ? styles.dotActive : ""}`}
-              onClick={() => setActiveIndex(i)}
-              aria-label={`Go to testimonial from ${testimonial.name}`}
-            />
+              ref={(el) => {
+                cardRefs.current[i] = el;
+              }}
+              className={styles.card}
+            >
+              <div className={styles.quoteMark} aria-hidden="true">
+                &ldquo;
+              </div>
+              <p className={styles.quote}>{testimonial.quote}</p>
+              <div className={styles.cardFooter}>
+                <span className={styles.name}>{testimonial.name}</span>
+                <span className={styles.role}>{testimonial.role}</span>
+              </div>
+            </div>
           ))}
         </div>
+      </div>
+
+      <div className={styles.dots} aria-hidden="true">
+        {TESTIMONIALS.map((testimonial, i) => (
+          <div
+            key={testimonial.name}
+            className={`${styles.dot} ${i === activeIndex ? styles.dotActive : ""}`}
+          />
+        ))}
       </div>
     </section>
   );
