@@ -7,52 +7,129 @@ import styles from "./OurClients.module.css";
 import { useScrollReveal } from "@/lib/scroll/useScrollReveal";
 import { prefersReducedMotion } from "@/lib/motion/reducedMotion";
 
-const LOGOS = [
-  "accu_ranker",
-  "assembly_industries",
-  "cable_finder",
-  "cat",
-  "cona",
-  "felipe",
-  "fujitsu",
-  "fyllo",
-  "greater",
-  "innovative",
-  "it_pipes",
-  "jobsite_care",
-  "koda_health",
-  "lisc",
-  "locaided",
-  "mercy",
-  "mortgage_centre",
-  "neonmonki",
-  "prodege",
-  "science_coach",
-  "stratus",
-  "visual_lime",
-  "vossen",
-  "vso",
-  "world_clinic",
-  "zucchetti",
+type Logo = { slug: string; dir: string };
+
+const LOGOS: Logo[] = [
+  { slug: "accu_ranker", dir: "clients" },
+  { slug: "assembly_industries", dir: "clients" },
+  { slug: "cable_finder", dir: "clients" },
+  { slug: "cat", dir: "clients" },
+  { slug: "cona", dir: "clients" },
+  { slug: "felipe", dir: "clients" },
+  { slug: "fujitsu", dir: "clients" },
+  { slug: "fyllo", dir: "clients" },
+  { slug: "greater", dir: "clients" },
+  { slug: "innovative", dir: "clients" },
+  { slug: "it_pipes", dir: "clients" },
+  { slug: "jobsite_care", dir: "clients" },
+  { slug: "koda_health", dir: "clients" },
+  { slug: "lisc", dir: "clients" },
+  { slug: "locaided", dir: "clients" },
+  { slug: "mercy", dir: "clients" },
+  { slug: "mortgage_centre", dir: "clients" },
+  { slug: "neonmonki", dir: "clients" },
+  { slug: "prodege", dir: "clients" },
+  { slug: "science_coach", dir: "clients" },
+  { slug: "stratus", dir: "clients" },
+  { slug: "visual_lime", dir: "clients" },
+  { slug: "vossen", dir: "clients" },
+  { slug: "vso", dir: "clients" },
+  { slug: "world_clinic", dir: "clients" },
+  { slug: "zucchetti", dir: "clients" },
+  { slug: "bank", dir: "powerbi-clients" },
+  { slug: "semasio", dir: "powerbi-clients" },
+  { slug: "aspermont", dir: "hubspot-clients" },
+  { slug: "clickray_logo", dir: "hubspot-clients" },
+  { slug: "partnerDogs", dir: "hubspot-clients" },
+  { slug: "powerhouse", dir: "hubspot-clients" },
+  { slug: "propell", dir: "hubspot-clients" },
+  { slug: "stratagile", dir: "hubspot-clients" },
 ];
 
 function labelFor(slug: string): string {
   return slug
+    .replace(/_logo$/i, "")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
     .split("_")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
+}
+
+const LOGOS_REVERSED = [...LOGOS].reverse();
+
+function LogoRow({
+  logos,
+  className,
+  from,
+  to,
+}: {
+  logos: Logo[];
+  className: string;
+  from: gsap.TweenVars;
+  to: gsap.TweenVars;
+}) {
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    let marquee: gsap.core.Tween | undefined;
+    let pause: (() => void) | undefined;
+    let resume: (() => void) | undefined;
+
+    if (!prefersReducedMotion()) {
+      marquee = gsap.fromTo(track, from, {
+        ...to,
+        ease: "none",
+        repeat: -1,
+      });
+      pause = () => marquee?.pause();
+      resume = () => marquee?.play();
+      track.addEventListener("mouseenter", pause);
+      track.addEventListener("mouseleave", resume);
+    }
+
+    return () => {
+      marquee?.kill();
+      if (pause) track.removeEventListener("mouseenter", pause);
+      if (resume) track.removeEventListener("mouseleave", resume);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const doubled = [...logos, ...logos];
+
+  return (
+    <div className={className}>
+      <div ref={trackRef} className={styles.track}>
+        {doubled.map((logo, i) => (
+          <div key={`${logo.dir}-${logo.slug}-${i}`} className={styles.logoCard}>
+            <span className={styles.logoText}>{labelFor(logo.slug)}</span>
+            <span className={styles.logoImage}>
+              <Image
+                src={`/Assets/${logo.dir}/${logo.slug}.png`}
+                alt={labelFor(logo.slug)}
+                width={220}
+                height={110}
+                aria-hidden={i >= logos.length}
+              />
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export default function OurClients() {
   const sectionRef = useRef<HTMLElement>(null);
   const eyebrowRef = useRef<HTMLParagraphElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
-    const track = trackRef.current;
-    if (!section || !track) return;
+    if (!section) return;
 
     // eslint-disable-next-line react-hooks/rules-of-hooks
     const stopEyebrow = useScrollReveal({
@@ -72,37 +149,11 @@ export default function OurClients() {
       toggleActions: "play none none none",
     });
 
-    let marquee: gsap.core.Tween | undefined;
-    let pause: (() => void) | undefined;
-    let resume: (() => void) | undefined;
-
-    if (!prefersReducedMotion()) {
-      marquee = gsap.fromTo(
-        track,
-        { xPercent: -50 },
-        { 
-          xPercent: 0, 
-          duration: 45, 
-          ease: "none", 
-          repeat: -1 
-        }
-      );
-      pause = () => marquee?.pause();
-      resume = () => marquee?.play();
-      track.addEventListener("mouseenter", pause);
-      track.addEventListener("mouseleave", resume);
-    }
-
     return () => {
       stopEyebrow();
       stopHeadline();
-      marquee?.kill();
-      if (pause) track.removeEventListener("mouseenter", pause);
-      if (resume) track.removeEventListener("mouseleave", resume);
     };
   }, []);
-
-  const doubled = [...LOGOS, ...LOGOS];
 
   return (
     <section id="clients" ref={sectionRef} className={styles.section}>
@@ -114,25 +165,19 @@ export default function OurClients() {
           Trusted by teams who care about the details.
         </h2>
       </div>
-      <div className={styles.marqueeViewport}>
-        <div ref={trackRef} className={styles.track}>
-          {doubled.map((slug, i) => (
-            <div key={`${slug}-${i}`} className={styles.logoCard}>
-              <span className={styles.logoText}>
-                {labelFor(slug)}
-              </span>
-              <span className={styles.logoImage}>
-                <Image
-                  src={`/Assets/clients/${slug}.png`}
-                  alt={labelFor(slug)}
-                  width={220}
-                  height={110}
-                  aria-hidden={i >= LOGOS.length}
-                />
-              </span>
-            </div>
-          ))}
-        </div>
+      <div className={styles.marqueeStack}>
+        <LogoRow
+          logos={LOGOS}
+          className={styles.marqueeViewportTop}
+          from={{ xPercent: -50 }}
+          to={{ xPercent: 0, duration: 180 }}
+        />
+        <LogoRow
+          logos={LOGOS_REVERSED}
+          className={styles.marqueeViewportBottom}
+          from={{ xPercent: 0 }}
+          to={{ xPercent: -50, duration: 180 }}
+        />
       </div>
     </section>
   );

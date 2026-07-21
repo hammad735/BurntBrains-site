@@ -46,21 +46,34 @@
 }
 
 /* --- GLASSMORPHIC RUNNING TRACK --- */
-.marqueeViewport {
+.marqueeStack {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.marqueeViewportTop,
+.marqueeViewportBottom {
   position: relative;
   width: 100%;
   overflow: hidden;
   padding: 24px 0;
-  
+
   background: rgba(18, 9, 4, 0.25);
   backdrop-filter: blur(12px) saturate(120%);
   -webkit-backdrop-filter: blur(12px) saturate(120%);
-  
-  border-top: 1px solid rgba(255, 196, 107, 0.05);
-  border-bottom: 1px solid rgba(255, 196, 107, 0.05);
-  
+
   mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+}
+
+.marqueeViewportTop {
+  border-top: 1px solid rgba(255, 196, 107, 0.05);
+  border-bottom: 1px solid rgba(255, 196, 107, 0.05);
+}
+
+.marqueeViewportBottom {
+  border-bottom: 1px solid rgba(255, 196, 107, 0.05);
 }
 
 .track {
