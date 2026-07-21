@@ -72,22 +72,20 @@ export default function ContactUs() {
         <div className={`${styles.sidebar} ${styles.animateRow}`}>
           <p className={styles.eyebrow}>Contact</p>
           <div className={styles.infoBlock}>
-            <span className={styles.infoLabel}>Studio</span>
-            <a href="mailto:hello@burntbrains.studio" className={styles.infoValue}>
-              hello@burntbrains.studio
+            <span className={styles.infoLabel}>Location</span>
+            <a href="mailto:hello@burntbrains.Location" className={styles.infoValue}>
+              Building # 154, CCA, 2, Sector D DHA Phase 6, Lahore, 54000
             </a>
           </div>
           <div className={styles.infoBlock}>
-            <span className={styles.infoLabel}>New business</span>
-            <a href="mailto:projects@burntbrains.studio" className={styles.infoValue}>
-              projects@burntbrains.studio
-            </a>
+            <span className={styles.infoLabel}>Phone</span>
+            <a href="mailto:projects@burntbrains.Location" className={styles.infoValue}>
+              +92 370 4707378</a>
           </div>
           <div className={styles.infoBlock}>
-            <span className={styles.infoLabel}>Careers</span>
-            <a href="mailto:careers@burntbrains.studio" className={styles.infoValue}>
-              careers@burntbrains.studio
-            </a>
+            <span className={styles.infoLabel}>Email</span>
+            <a href="mailto:Email@burntbrains.Location" className={styles.infoValue}>
+              info@burntbrains.com            </a>
           </div>
         </div>
 
