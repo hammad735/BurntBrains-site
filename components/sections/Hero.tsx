@@ -74,9 +74,7 @@ export default function Hero() {
         <p className={styles.supporting}>
           We modernize legacy infrastructures to unlock speed, minimize overhead, and optimize operational efficiency
         </p>
-        <a ref={ctaRef} href="#about" className={styles.cta}>
-          Enter the field
-        </a>
+       
       </div>
     </section>
   );
