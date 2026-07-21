@@ -13,7 +13,33 @@
   pointer-events: none;
 }
 
+/* --- REACTIVE GLOW: lights up the portion of the navbar sitting above whatever
+   heading/paragraph is currently scrolling underneath it --- */
+.headerGlow {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 160px;
+  transform: translateX(-50%);
+  z-index: 1;
+  pointer-events: none;
+
+  opacity: 0;
+  transition: opacity 0.5s ease, left 0.35s cubic-bezier(0.25, 1, 0.5, 1), width 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: opacity, left, width;
+
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 196, 107, 0.4) 0%,
+    rgba(255, 122, 42, 0.22) 45%,
+    transparent 75%
+  );
+  filter: blur(22px);
+}
+
 .logo {
+  position: relative;
+  z-index: 2;
   font-family: var(--font-space-grotesk), sans-serif;
   font-weight: 700;
   font-size: 1.4rem;
@@ -32,6 +58,7 @@
 .nav {
   position: absolute;
   left: 50%;
+  z-index: 2;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -113,6 +140,8 @@
 }
 
 .headerRight {
+  position: relative;
+  z-index: 2;
   pointer-events: auto;
 }
 
