@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dedicated Service Detail Page - Modern Architectural Layout</title>
+
+  <!-- Tailwind CSS Engine -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- React & Babel CDNs -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- GSAP Core & ScrollTrigger Engines -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    body {
+      background-color: #020205;
+      color: #f3e9dd;
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    .border-glass {
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Glow Accents */
+    .glow-dot {
+      box-shadow: 0 0 15px #e63946;
+    }
+
+    .glow-panel {
+      box-shadow: 0 0 50px rgba(230, 57, 70, 0.08);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useRef, useState } = React;
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Mock Data for a Single Dedicated Service (e.g. Salesforce Architecture)
+    const SERVICE_DETAIL = {
+      title: "Salesforce Architecture & LWC Engineering",
+      category: "Enterprise CRM Systems",
+      tagline: "Custom Lightning Web Components, multi-cloud API middleware, and zero-downtime database optimization.",
+      overview: "We architect enterprise-grade Salesforce ecosystems engineered for extreme speed, governor limit safety, and flawless multi-cloud connectivity. From complex Apex refactoring to custom LWC micro-frontends, we ensure your sales engine operates without bottlenecks.",
+      keyMetrics: [
+        { label: "Avg. Deal Speed Increase", value: "+45%" },
+        { label: "Sync Latency", value: "< 50ms" },
+        { label: "Code Coverage Standard", value: "95%+" },
+        { label: "API Uptime Guarantee", value: "99.99%" }
+      ],
+      roadmapPhases: [
+        {
+          step: "01",
+          phase: "Architectural Audit & Data Modeling",
+          summary: "We inspect your existing Org, Apex classes, and schema permissions to isolate governor limit risks and query bottlenecks.",
+          outputs: ["Org Security & Health Score", "ERD Database Blueprint", "Governor Limit Audit Report"]
+        },
+        {
+          step: "02",
+          phase: "Custom LWC & Apex Middleware Development",
+          summary: "Building fast, reactive Lightning Web Components paired with asynchronous Apex event handlers and REST/SOAP webhooks.",
+          outputs: ["Native LWC Dashboard UI", "Bi-directional Webhook Middleware", "Automated Event Triggers"]
+        },
+        {
+          step: "03",
+          phase: "Multi-Cloud Integration & Data Sync",
+          summary: "Connecting Sales Cloud with external ERPs, billing services, and marketing tools using secure OAuth 2.0 pipelines.",
+          outputs: ["MuleSoft / REST API Endpoints", "Real-Time ERP Connector", "Error Recovery System"]
+        },
+        {
+          step: "04",
+          phase: "Testing, Deployment & Governance",
+          summary: "Rigorous unit testing, sandbox migration scripts, and team onboarding to guarantee 100% adoption and reliability.",
+          outputs: ["95%+ Test Coverage Classes", "CI/CD Deployment Script", "Developer Documentation"]
+        }
+      ],
+      deliverables: [
+        { title: "Custom LWC Interfaces", desc: "Ultra-responsive, 60fps UI components designed for high-frequency sales reps." },
+        { title: "Apex Engine Optimization", desc: "Refactoring legacy triggers to bulkified, asynchronous queueable Apex patterns." },
+        { title: "Bi-Directional API Sync", desc: "Real-time sync between CRM, PostgreSQL databases, and external accounting tools." },
+        { title: "Automated Lead Scoring", desc: "Custom scoring algorithms pushing hot prospects directly to assigned reps in real time." }
+      ],
+      techStack: ["Lightning Web Components", "Apex Engine", "SOQL / SOSL", "Sales Cloud", "Pardot API", "REST/SOAP", "Node.js Middleware"]
+    };
+
+    function DedicatedServicePage() {
+      const roadmapRef = useRef(null);
+      const deliverablesRef = useRef(null);
+      const [selectedPhase, setSelectedPhase] = useState(0);
+
+      // Alternating Horizontal Motion for Roadmap Steps
+      useEffect(() => {
+        if (!roadmapRef.current) return;
+
+        const steps = roadmapRef.current.querySelectorAll('.roadmap-step');
+
+        steps.forEach((step, idx) => {
+          // Even steps come from RIGHT (+150px), Odd steps come from LEFT (-150px)
+          const initialX = idx % 2 === 0 ? 150 : -150;
+
+          gsap.fromTo(
+            step,
+            { opacity: 0, x: initialX, filter: "blur(8px)" },
+            {
+              opacity: 1,
+              x: 0,
+              filter: "blur(0px)",
+              duration: 1,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: step,
+                start: "top 85%",
+                once: true
+              }
+            }
+          );
+        });
+
+        return () => {
+          ScrollTrigger.getAll().forEach(t => t.kill());
+        };
+      }, []);
+
+      return (
+        <section className="min-h-screen bg-[#020205] text-[#f3e9dd] py-20 px-6 md:px-16 relative">
+          
+          {/* Breadcrumb / Navigation Back */}
+          <div className="max-w-6xl mx-auto mb-10">
+            <a href="/services" className="text-xs font-mono text-white/50 hover:text-[#e63946] transition-colors flex items-center gap-2">
+              <span>←</span> Back to All Services
+            </a>
+          </div>
+
+          {/* SECTION 1: HERO OVERVIEW */}
+          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-28">
+            
+            {/* Left Content */}
+            <div className="lg:col-span-7">
+              <span className="text-[0.65rem] uppercase tracking-[0.25em] font-semibold border border-[#e63946]/30 bg-[#e63946]/10 text-[#f3e9dd] px-4 py-1.5 rounded-full shadow-[0_0_15px_rgba(230,57,70,0.2)]">
+                {SERVICE_DETAIL.category}
+              </span>
+              <h1 className="text-4xl md:text-6xl font-light text-white tracking-tight mt-6 leading-tight">
+                {SERVICE_DETAIL.title}
+              </h1>
+              <p className="text-white/60 font-light mt-6 text-base md:text-lg leading-relaxed">
+                {SERVICE_DETAIL.overview}
+              </p>
+
+              {/* Action Buttons */}
+              <div className="mt-8 flex flex-wrap gap-4 items-center">
+                <button className="px-8 py-3.5 rounded-xl bg-[#e63946] hover:bg-[#d62839] text-white text-xs font-medium uppercase tracking-widest transition-all duration-300 shadow-[0_0_20px_rgba(230,57,70,0.4)] cursor-pointer">
+                  Request Architecture Audit
+                </button>
+                <button className="px-8 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-white border border-white/10 text-xs font-medium uppercase tracking-widest transition-all duration-300 cursor-pointer">
+                  View Case Studies
+                </button>
+              </div>
+            </div>
+
+            {/* Right Metrics Widget */}
+            <div className="lg:col-span-5 bg-[#080812] border border-white/10 rounded-2xl p-8 glow-panel relative">
+              <span className="text-xs font-mono uppercase tracking-widest text-[#e63946] block mb-6">
+                // Projected Performance Impact
+              </span>
+              <div className="grid grid-cols-2 gap-6">
+                {SERVICE_DETAIL.keyMetrics.map((m, i) => (
+                  <div key={i} className="border-l border-white/10 pl-4">
+                    <div className="text-3xl font-light text-white font-mono">{m.value}</div>
+                    <div className="text-xs text-white/50 font-light mt-1">{m.label}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-8 pt-6 border-t border-white/10">
+                <span className="text-[0.65rem] uppercase font-mono text-white/40 tracking-wider block mb-3">
+                  Core Execution Stack
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {SERVICE_DETAIL.techStack.slice(0, 4).map((tech, idx) => (
+                    <span key={idx} className="text-[0.7rem] font-mono bg-white/5 border border-white/10 text-white/80 px-2.5 py-1 rounded-md">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          {/* SECTION 2: ALTERNATING HORIZONTAL WORKFLOW ROADMAP */}
+          <div className="max-w-6xl mx-auto mb-32">
+            <div className="text-center mb-16">
+              <span className="text-xs font-mono uppercase tracking-widest text-[#e63946]">
+                // Execution Methodology
+              </span>
+              <h2 className="text-3xl md:text-5xl font-light text-white mt-2">
+                Engineering Roadmap
+              </h2>
+            </div>
+
+            <div ref={roadmapRef} className="space-y-8">
+              {SERVICE_DETAIL.roadmapPhases.map((phase, idx) => (
+                <div
+                  key={idx}
+                  className="roadmap-step bg-white/[0.02] border border-white/5 hover:border-[#e63946]/40 rounded-2xl p-8 md:p-10 transition-all duration-500 group relative"
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                    
+                    {/* Number & Phase */}
+                    <div className="md:col-span-5 flex items-start gap-4">
+                      <span className="text-3xl font-mono text-[#e63946] font-light">
+                        {phase.step}
+                      </span>
+                      <div>
+                        <h3 className="text-2xl font-light text-white group-hover:text-[#e63946] transition-colors">
+                          {phase.phase}
+                        </h3>
+                        <p className="text-xs text-white/50 font-light mt-2 leading-relaxed">
+                          {phase.summary}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Deliverable Outputs */}
+                    <div className="md:col-span-7 border-t md:border-t-0 md:border-l border-white/5 pt-4 md:pt-0 md:pl-8">
+                      <span className="text-[0.65rem] uppercase font-mono text-white/40 tracking-widest block mb-3">
+                        Key Engineering Artifacts
+                      </span>
+                      <div className="flex flex-wrap gap-3">
+                        {phase.outputs.map((out, oIdx) => (
+                          <span key={oIdx} className="text-xs text-white/80 font-mono bg-white/5 border border-white/10 px-3 py-1.5 rounded-lg flex items-center gap-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#e63946] glow-dot"></span>
+                            {out}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* SECTION 3: KEY DELIVERABLES GRID */}
+          <div className="max-w-6xl mx-auto mb-28">
+            <div className="mb-12 border-b border-glass pb-6 flex justify-between items-end">
+              <div>
+                <span className="text-xs font-mono uppercase tracking-widest text-[#e63946]">
+                  // Scope Specifications
+                </span>
+                <h2 className="text-3xl font-light text-white mt-1">
+                  Core Technical Deliverables
+                </h2>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {SERVICE_DETAIL.deliverables.map((item, dIdx) => (
+                <div key={dIdx} className="p-8 rounded-2xl bg-white/[0.01] border border-white/5 hover:bg-white/[0.03] transition-colors">
+                  <div className="flex items-center gap-3 mb-3">
+                    <span className="text-[#e63946] text-xs">♦</span>
+                    <h3 className="text-xl font-light text-white">{item.title}</h3>
+                  </div>
+                  <p className="text-sm text-white/60 font-light leading-relaxed pl-5">
+                    {item.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* SECTION 4: CALL TO ACTION FOOTER */}
+          <div className="max-w-6xl mx-auto rounded-3xl bg-gradient-to-r from-[#e63946]/20 via-[#080812] to-[#080812] border border-[#e63946]/30 p-10 md:p-16 text-center relative overflow-hidden">
+            <h2 className="text-3xl md:text-5xl font-light text-white tracking-tight mb-4">
+              Ready to Upgrade Your {SERVICE_DETAIL.category}?
+            </h2>
+            <p className="text-white/60 font-light max-w-xl mx-auto text-sm md:text-base leading-relaxed mb-8">
+              Let's schedule an architectural discovery call to review your current setup and identify speed bottlenecks.
+            </p>
+            <button className="px-10 py-4 rounded-xl bg-[#e63946] hover:bg-[#d62839] text-white text-xs font-medium uppercase tracking-widest transition-all duration-300 shadow-[0_0_30px_rgba(230,57,70,0.5)] cursor-pointer">
+              Book Technical Consultation
+            </button>
+          </div>
+
+        </section>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<DedicatedServicePage />);
+  </script>
+</body>
+</html>

@@ -35,7 +35,7 @@ const RAILS_DATA = [
   },
 ];
 
-export default function RailsServices() {
+export default function RubyOnRailsServices() {
   const containerRef = useRef<HTMLElement>(null);
   const eyebrowRef = useRef<HTMLParagraphElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);

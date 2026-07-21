@@ -7,27 +7,9 @@ import styles from "./EcosystemServices.module.css";
 import { useScrollReveal } from "@/lib/scroll/useScrollReveal";
 import { useTypewriterReveal } from "@/lib/motion/useTypewriterReveal";
 import { motionDuration } from "@/lib/motion/reducedMotion";
+import { servicesData } from "@/data/services";
 
-const SALESFORCE_DATA = [
-  {
-    id: "sf-1",
-    title: "Sales Cloud",
-    description: "Manage sales processes and close deals efficiently.",
-    points: ["Lead management", "Opportunity tracking", "Reports & dashboards", "Sales automation"],
-  },
-  {
-    id: "sf-2",
-    title: "Service Cloud",
-    description: "Deliver exceptional customer support with automation and AI.",
-    points: ["Case management", "Knowledge base", "Omnichannel support", "AI-powered recommendations"],
-  },
-  {
-    id: "sf-3",
-    title: "Marketing Cloud",
-    description: "Automate and personalize marketing campaigns.",
-    points: ["Email campaigns", "Customer journeys", "Social media marketing", "Analytics"],
-  },
-];
+const SALESFORCE_DATA = servicesData.salesforce.services;
 
 export default function SalesforceServices() {
   const containerRef = useRef<HTMLElement>(null);

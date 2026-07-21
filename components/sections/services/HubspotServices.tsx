@@ -6,74 +6,9 @@ import styles from "./HubspotServices.module.css";
 import { useScrollReveal } from "@/lib/scroll/useScrollReveal";
 import { useTypewriterReveal } from "@/lib/motion/useTypewriterReveal";
 import { motionDuration } from "@/lib/motion/reducedMotion";
+import { servicesData } from "@/data/services";
 
-const SERVICES = [
-  {
-    id: "api-integrations",
-    title: "API Integrations",
-    description:
-      "Seamless integration of HubSpot with third-party tools to ensure smooth data flow and system connectivity.",
-    points: [
-      "Third-party app integrations",
-      "REST & webhook integrations",
-      "Bi-directional data sync",
-      "Custom API development",
-      "Secure data handling",
-    ],
-  },
-  {
-    id: "crm-optimization",
-    title: "CRM Optimization",
-    description:
-      "Enhance and tailor your CRM to align with business processes and improve team productivity.",
-    points: [
-      "CRM setup & customization",
-      "Pipeline optimization",
-      "Custom properties & objects",
-      "Workflow automation",
-      "User role & permission management",
-    ],
-  },
-  {
-    id: "reporting-dashboards",
-    title: "Reporting & Dashboards",
-    description:
-      "Actionable insights through customized reports and dashboards for better decision-making.",
-    points: [
-      "Custom reports & analytics",
-      "Real-time dashboards",
-      "Sales & marketing performance tracking",
-      "Data visualization",
-      "KPI monitoring",
-    ],
-  },
-  {
-    id: "ongoing-support",
-    title: "Ongoing Support",
-    description:
-      "Continuous assistance to ensure your CRM and integrations run smoothly at all times.",
-    points: [
-      "System monitoring & maintenance",
-      "Issue resolution & troubleshooting",
-      "User training & guidance",
-      "Performance optimization",
-      "Regular updates & enhancements",
-    ],
-  },
-  {
-    id: "custom-development",
-    title: "Custom Development",
-    description:
-      "Tailor-made solutions designed to meet unique business requirements and workflows.",
-    points: [
-      "Custom modules & extensions",
-      "Advanced automation solutions",
-      "Custom UI components",
-      "Scalable architecture",
-      "Performance-focused development",
-    ],
-  },
-];
+const SERVICES = servicesData.hubspot.services;
 
 export default function HubspotServices() {
   const sectionRef = useRef<HTMLElement>(null);

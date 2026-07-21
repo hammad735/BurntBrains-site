@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CosmicDustScene from "@/components/cosmic-dust/CosmicDustSceneLoader";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import RailsServices from "@/components/sections/services/RailsServices";
+import RubyOnRailsServices from "@/components/sections/services/RubyOnRailsServices";
 
 export const metadata: Metadata = {
   title: "Ruby on Rails Services | Burnt Brains",
@@ -15,7 +15,7 @@ export default function RailsServicePage() {
       <CosmicDustScene />
       <Navbar />
       <main id="content">
-        <RailsServices />
+        <RubyOnRailsServices />
       </main>
       <Footer />
     </>
