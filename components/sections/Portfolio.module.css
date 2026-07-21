@@ -1,0 +1,422 @@
+.sectionContainer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 10rem clamp(1.5rem, 6vw, 6rem) 8rem;
+}
+
+.maxContainer {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.headingBorderWrapper {
+  margin-bottom: 3rem;
+}
+
+.eyebrow {
+  font-family: var(--font-space-grotesk), sans-serif;
+  margin: 0 0 1rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ff7a2a;
+}
+
+.mainTitle {
+  font-family: var(--font-space-grotesk), sans-serif;
+  margin: 0;
+  font-size: clamp(2.4rem, 4.2vw, 3.5rem);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f6f5f4;
+}
+
+.charSpan {
+  display: inline;
+}
+
+.cursor {
+  display: inline-block;
+  margin-left: 0.08em;
+  color: #ff7a2a;
+  opacity: 0;
+}
+
+.cursorBlink {
+  animation: cursorBlink 0.9s steps(1) infinite;
+}
+
+@keyframes cursorBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* --- Filter row --- */
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 3.5rem;
+}
+
+.filterButton {
+  font-family: var(--font-space-grotesk), sans-serif;
+  padding: 0.65rem 1.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(243, 233, 221, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: all 0.3s ease;
+}
+
+.filterButton:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(243, 233, 221, 0.9);
+}
+
+.filterButtonActive,
+.filterButtonActive:hover {
+  background: #ff7a2a;
+  color: #1a0a04;
+  border-color: #ff7a2a;
+  box-shadow: 0 0 25px rgba(255, 122, 42, 0.45);
+}
+
+/* --- 3D grid stage --- */
+.grid {
+  perspective: 1200px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2.5rem;
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tiltCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(135deg, rgba(30, 13, 5, 0.55) 0%, rgba(10, 4, 2, 0.85) 100%);
+  border: 1px solid rgba(255, 196, 107, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 20px;
+  transform-style: preserve-3d;
+  will-change: transform, opacity, filter;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.tiltCard:hover {
+  border-color: rgba(255, 122, 42, 0.5);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(255, 122, 42, 0.15);
+}
+
+.spotlightGlow {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  background: radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 122, 42, 0.18), transparent 40%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tiltCard:hover .spotlightGlow {
+  opacity: 1;
+}
+
+.mediaWrapper {
+  position: relative;
+  width: 100%;
+  height: 16rem;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.5);
+  transform: translateZ(30px);
+}
+
+.media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+  opacity: 0.8;
+}
+
+.tiltCard:hover .media {
+  transform: scale(1.06);
+  opacity: 1;
+}
+
+.mediaSplash {
+  object-fit: contain;
+  padding: 3rem;
+}
+
+.tiltCard:hover .mediaSplash {
+  transform: scale(1.06);
+  opacity: 1;
+}
+
+.mediaOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10, 4, 2, 0.9), transparent 60%);
+}
+
+.categoryTag {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  color: #f3e9dd;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+}
+
+.cardContent {
+  position: relative;
+  transform: translateZ(20px);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-grow: 1;
+  gap: 2rem;
+}
+
+.clientLabel {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ff7a2a;
+}
+
+.projectTitle {
+  font-family: var(--font-space-grotesk), sans-serif;
+  margin: 0.35rem 0 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #fff;
+  transition: color 0.3s ease;
+}
+
+.tiltCard:hover .projectTitle {
+  color: #ff7a2a;
+}
+
+.projectSummary {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: rgba(243, 233, 221, 0.6);
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.highlightBadge {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.68rem;
+  color: rgba(243, 233, 221, 0.9);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.exploreLink {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.7rem;
+  color: rgba(243, 233, 221, 0.5);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: color 0.3s ease;
+  white-space: nowrap;
+}
+
+.tiltCard:hover .exploreLink {
+  color: #fff;
+}
+
+.arrow {
+  color: #ff7a2a;
+  font-size: 0.9rem;
+}
+
+/* --- Modal --- */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(10, 4, 2, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.modalCard {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  background: #100804;
+  border: 1px solid rgba(255, 196, 107, 0.1);
+  border-radius: 20px;
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+}
+
+.modalClose {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 1.1rem;
+  color: rgba(243, 233, 221, 0.5);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.modalClose:hover {
+  color: #fff;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.modalClientLogo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 6px;
+}
+
+.modalEyebrow {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ff7a2a;
+}
+
+.modalTitle {
+  font-family: var(--font-space-grotesk), sans-serif;
+  margin: 0.5rem 0 1.5rem;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 600;
+  color: #fff;
+}
+
+.modalMediaSplash {
+  object-fit: contain;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 3rem;
+}
+
+.modalMedia {
+  width: 100%;
+  height: 16rem;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-bottom: 1.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.modalSection {
+  margin-bottom: 1.5rem;
+}
+
+.modalLabel {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(243, 233, 221, 0.4);
+}
+
+.modalHighlight {
+  display: inline-block;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(255, 122, 42, 0.1);
+  border: 1px solid rgba(255, 122, 42, 0.3);
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+}
+
+.modalDescription {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: rgba(243, 233, 221, 0.7);
+}
+
+.techList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.techChip {
+  font-size: 0.75rem;
+  color: rgba(243, 233, 221, 0.8);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+}
+
+.techDiamond {
+  color: #ff7a2a;
+  margin-right: 0.4rem;
+}
