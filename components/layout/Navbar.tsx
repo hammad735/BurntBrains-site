@@ -155,7 +155,15 @@ export default function Navbar() {
           <a
             key={href}
             href={resolveHref(href)}
-            className={`${styles.navLink} ${isHome && href === "#hero" ? styles.active : ""}`}
+            className={`${styles.navLink} ${
+              href === "#hero"
+                ? isHome
+                  ? styles.active
+                  : ""
+                : pathname === href || pathname.startsWith(`${href}/`)
+                ? styles.active
+                : ""
+            }`}
           >
             {label}
           </a>

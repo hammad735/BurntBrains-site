@@ -73,7 +73,7 @@ export default function ContactUs() {
           <p className={styles.eyebrow}>Contact</p>
           <div className={styles.infoBlock}>
             <span className={styles.infoLabel}>Location</span>
-            <a href="mailto:hello@burntbrains.Location" className={styles.infoValue}>
+            <a href="mailto:info@burntbrains.com" className={styles.infoValue}>
               Building # 154, CCA, 2, Sector D DHA Phase 6, Lahore, 54000
             </a>
           </div>
