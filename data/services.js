@@ -1,5 +1,7 @@
 /**
- * Content for the /services/* subpages, sourced from Services_section.txt.
+ * Content for the /services/* subpages, sourced from Services_section.txt
+ * (salesforce, powerBi, hubspot), Mule.txt (mulesoft), salesforce_pardot.txt
+ * (pardot), mern.txt (mern), zoho.txt (zoho), and aiml.txt (aiMl).
  *
  * Fields the source doc marked "use existing data" (expertise icons, certification
  * badges, client logos) are intentionally NOT duplicated here — they're flagged with
@@ -374,6 +376,119 @@ export const servicesData = {
         subtitle: "HubSpot CMS Development",
         description:
           "Developed custom HubSpot CMS pages using HubL while implementing dynamic CRM data filtering to create personalized user experiences and improve content management efficiency.",
+      },
+    ],
+  },
+
+  mulesoft: {
+    eyebrow: "MuleSoft",
+    tagline: "Design, deploy, and manage APIs effectively.",
+    services: [
+      {
+        id: "api-management",
+        title: "API Management",
+        description: "Design, deploy, and manage APIs effectively.",
+        points: ["API design", "Security & authentication", "Monitoring & analytics", "Rate limiting"],
+      },
+      {
+        id: "integration-platform",
+        title: "Integration Platform",
+        description: "Integrate data and apps across systems.",
+        points: ["Real-time integration", "ETL processing", "Pre-built connectors", "Automation workflows"],
+      },
+    ],
+  },
+
+  pardot: {
+    eyebrow: "SalesForce Pardot",
+    tagline: "Automate and optimize your B2B marketing campaigns with Salesforce Pardot integrations.",
+    services: [
+      {
+        id: "lead-management",
+        title: "Lead Management",
+        description: "Automate lead generation and scoring.",
+        points: ["Lead nurturing", "Lead scoring", "Automated campaigns", "Analytics & reporting"],
+      },
+      {
+        id: "email-marketing",
+        title: "Email Marketing",
+        description: "Run targeted and automated email campaigns.",
+        points: ["Segmentation", "Dynamic content", "A/B testing", "Performance tracking"],
+      },
+    ],
+  },
+
+  mern: {
+    eyebrow: "MERN Stack",
+    tagline: "Develop modern, full-stack web applications using the MERN stack for optimal performance.",
+    services: [
+      {
+        id: "full-stack-app",
+        title: "Full-Stack App",
+        description: "Develop end-to-end web applications using MongoDB, Express, React, and Node.js.",
+        points: ["RESTful APIs", "Single Page Applications", "Authentication & security", "Database integration"],
+      },
+      {
+        id: "real-time-apps",
+        title: "Real-Time Apps",
+        description: "Create real-time applications with dynamic interactions.",
+        points: ["WebSockets", "Live updates", "Notifications", "Collaborative features"],
+      },
+    ],
+  },
+
+  zoho: {
+    eyebrow: "ZOHO",
+    tagline: "Customize and integrate Zoho applications to manage CRM, finance, and operations efficiently.",
+    services: [
+      {
+        id: "crm",
+        title: "CRM",
+        description: "Manage customer relationships efficiently.",
+        points: ["Lead & contact management", "Sales pipeline", "Analytics & reporting", "Workflow automation"],
+      },
+      {
+        id: "finance",
+        title: "Finance",
+        description: "Handle accounting and invoicing seamlessly.",
+        points: ["Invoice generation", "Expense tracking", "Payment integration", "Financial reports"],
+      },
+      {
+        id: "projects",
+        title: "Projects",
+        description: "Manage projects, tasks, and teams effectively.",
+        points: ["Task assignments", "Time tracking", "Collaboration tools", "Milestone tracking"],
+      },
+    ],
+  },
+
+  aiMl: {
+    eyebrow: "AI / ML",
+    tagline: "Build intelligent systems and automated models to transform raw data into actionable insights.",
+    services: [
+      {
+        id: "predictive-analytics",
+        title: "Predictive Analytics",
+        description: "Forecast trends and outcomes using historical data.",
+        points: ["Demand forecasting", "Customer churn prediction", "Sales trend analysis", "Risk assessment"],
+      },
+      {
+        id: "computer-vision",
+        title: "Computer Vision",
+        description: "Analyze and interpret images and videos for actionable insights.",
+        points: ["Object detection", "Facial recognition", "Image classification", "Video analytics"],
+      },
+      {
+        id: "nlp",
+        title: "Natural Language Processing (NLP)",
+        description: "Extract insights and automate tasks from text data.",
+        points: ["Sentiment analysis", "Chatbots & virtual assistants", "Text summarization", "Language translation"],
+      },
+      {
+        id: "recommendation-systems",
+        title: "Recommendation Systems",
+        description: "Provide personalized recommendations to users.",
+        points: ["Product recommendations", "Content personalization", "Collaborative filtering", "Behavior-based suggestions"],
       },
     ],
   },
