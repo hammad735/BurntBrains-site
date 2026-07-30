@@ -2,13 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import Image from "next/image";
 import styles from "./Navbar.module.css";
 import { getLenis } from "@/lib/scroll/lenis";
 
 const NAV_LINKS = [
   { href: "#hero", label: "Home" },
   { href: "/services", label: "Services" },
-  { href: "/clients", label: "Clients" },
+  // { href: "/clients", label: "Clients" },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/team", label: "Team" },
   { href: "/careers", label: "Careers" },
@@ -147,6 +148,14 @@ export default function Navbar() {
     <header ref={headerRef} className={styles.header}>
       <div ref={glowRef} className={styles.headerGlow} aria-hidden="true" />
       <a href={resolveHref("#hero")} className={styles.logo}>
+        <Image
+          src="/Assets/logo-mark.png"
+          alt=""
+          width={28}
+          height={28}
+          className={styles.logoIcon}
+          priority
+        />
         Burnt Brains
       </a>
 
