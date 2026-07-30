@@ -130,3 +130,44 @@
   line-height: 1.6;
   color: rgba(243, 233, 221, 0.65);
 }
+
+@media (max-width: 640px) {
+  .section {
+    gap: 2rem;
+    padding: 4.5rem 1.5rem;
+  }
+
+  .card {
+    width: min(20rem, 82vw);
+    padding: 2rem 1.5rem;
+    gap: 1.25rem;
+  }
+
+  .icon {
+    height: 2.75rem;
+    width: 2.75rem;
+  }
+
+  .cardTitle {
+    font-size: 1.15rem;
+  }
+
+  .cardBody {
+    font-size: 0.88rem;
+  }
+}
+
+/* Short viewports (mobile landscape) — this section is pinned at a fixed
+   height while its horizontal scroll plays out, so vertical rhythm has to
+   compress rather than let content spill past the viewport. */
+@media (max-height: 500px) {
+  .section {
+    gap: 1.25rem;
+    padding: 2.5rem clamp(1.5rem, 6vw, 6rem);
+  }
+
+  .card {
+    padding: 1.5rem 1.75rem;
+    gap: 1rem;
+  }
+}

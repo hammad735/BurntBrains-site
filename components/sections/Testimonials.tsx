@@ -46,6 +46,7 @@ const ANGLE_STEP = 360 / TOTAL;
 const ACTIVE_THRESHOLD = ANGLE_STEP / 2;
 
 function radiusForWidth(width: number): number {
+  if (width < 380) return 80;
   if (width < 640) return 105;
   if (width < 1024) return 190;
   return 250;
