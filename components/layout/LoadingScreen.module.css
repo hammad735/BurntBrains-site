@@ -1,0 +1,122 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  background: radial-gradient(120% 90% at 50% 45%, rgba(179, 64, 31, 0.06), transparent 65%), #050201;
+}
+
+.glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18rem;
+  height: 18rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 196, 107, 0.1) 0%, rgba(255, 122, 42, 0.04) 40%, transparent 72%);
+  filter: blur(20px);
+  animation: glowBreathe 3.2s ease-in-out infinite;
+}
+
+@keyframes glowBreathe {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+
+.textStage {
+  position: relative;
+  z-index: 1;
+  width: min(90vw, 42rem);
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.5rem;
+}
+
+.line {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  opacity: 0;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-weight: 300;
+  font-size: clamp(1.3rem, 3.2vw, 2.1rem);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-align: center;
+  color: rgba(243, 233, 221, 0.92);
+  white-space: nowrap;
+}
+
+.dots {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--flame-a);
+  box-shadow: 0 0 8px rgba(255, 122, 42, 0.5);
+  opacity: 0.25;
+  animation: dotPulse 1.3s ease-in-out infinite;
+}
+
+.dot:nth-child(1) {
+  animation-delay: 0s;
+}
+.dot:nth-child(2) {
+  animation-delay: 0.13s;
+}
+.dot:nth-child(3) {
+  animation-delay: 0.26s;
+}
+.dot:nth-child(4) {
+  animation-delay: 0.39s;
+}
+.dot:nth-child(5) {
+  animation-delay: 0.52s;
+}
+
+@keyframes dotPulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .dot {
+    animation: none;
+  }
+
+  .dot {
+    opacity: 0.6;
+  }
+}
