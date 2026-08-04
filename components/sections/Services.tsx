@@ -83,8 +83,14 @@ export default function Services() {
 
     let horizontalTween: gsap.core.Tween | undefined;
     let resizeTimeout: ReturnType<typeof setTimeout> | undefined;
+    let lastWidth = window.innerWidth;
 
     function handleResize() {
+      // Mobile address-bar show/hide fires "resize" with the same width but a different
+      // height (e.g. mid-scroll) — ignore those so we don't tear down/rebuild this pinned
+      // ScrollTrigger, which would reflow the document under the user's scroll position.
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
       clearTimeout(resizeTimeout);
       // Debounced, and only rebuilds on a real window resize - never on ScrollTrigger's own
       // refresh cycle. The distance is a plain number computed once at build time (not a

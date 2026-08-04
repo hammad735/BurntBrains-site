@@ -48,6 +48,11 @@
 }
 
 /* --- Hero --- */
+.heroWrapper {
+  display: flex;
+  flex-direction: column;
+}
+
 .hero {
   display: flex;
   flex-direction: column;
@@ -88,6 +93,26 @@
   flex-wrap: wrap;
   gap: 1rem;
   margin-top: 2.25rem;
+}
+
+.seeOpeningsLink {
+  display: block;
+  width: 100%;
+  margin-top: 2rem;
+  text-align: center;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(243, 233, 221, 0.65);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(255, 122, 42, 0.4);
+  transition: color 0.3s ease, text-decoration-color 0.3s ease;
+}
+
+.seeOpeningsLink:hover {
+  color: #ff7a2a;
+  text-decoration-color: #ff7a2a;
 }
 
 .primaryButton {
@@ -210,6 +235,40 @@
   margin-bottom: 2.5rem;
   padding-bottom: 1.5rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.rolesList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.noOpenings {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(2.5rem, 6vw, 4rem) 2rem;
+  border-radius: 20px;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  text-align: center;
+}
+
+.noOpeningsTitle {
+  font-family: var(--font-space-grotesk), sans-serif;
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.noOpeningsBody {
+  max-width: 30rem;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.65;
+  color: rgba(243, 233, 221, 0.6);
 }
 
 .roleCard {

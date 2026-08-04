@@ -4,31 +4,36 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./CareersOverview.module.css";
 import { useScrollReveal } from "@/lib/scroll/useScrollReveal";
 import { useTypewriterReveal } from "@/lib/motion/useTypewriterReveal";
+import { getLenis } from "@/lib/scroll/lenis";
 
 const CAREERS_EMAIL = "info@burntbrains.com";
 const MAILTO = `mailto:${CAREERS_EMAIL}?subject=Application`;
 
-const OPEN_ROLE = {
-  title: "Full-Stack Software Engineer",
-  department: "Engineering",
-  location: "Lahore, PK / Remote",
-  type: "Full-time",
-  experience: "2–4 years",
-  summary:
-    "We're looking for a full-stack engineer comfortable moving between a Rails API, a Salesforce org, and the React frontend that ties them together — someone who can own a feature end-to-end rather than wait on a ticket queue.",
-  responsibilities: [
-    "Build and ship features across our client stacks — Salesforce, Rails, and MERN — end to end",
-    "Work directly with clients during discovery and demos, not just from a spec",
-    "Write integrations between systems (REST/SOAP APIs, webhooks, ETL jobs)",
-    "Review code, mentor juniors, and help keep our delivery quality high",
-  ],
-  requirements: [
-    "2+ years shipping production software professionally",
-    "Comfortable in at least one of: Ruby on Rails, Salesforce (Apex/LWC), or the MERN stack",
-    "Solid understanding of relational databases and REST API design",
-    "Clear written and verbal communication — you'll talk to clients directly",
-  ],
-};
+// Empty this out when there's nothing open — the roles section below falls back to a
+// "No Current Openings" message instead of rendering role cards.
+const OPEN_ROLES = [
+  {
+    title: "Full-Stack Software Engineer",
+    department: "Engineering",
+    location: "Lahore, PK / Remote",
+    type: "Full-time",
+    experience: "2–4 years",
+    summary:
+      "We're looking for a full-stack engineer comfortable moving between a Rails API, a Salesforce org, and the React frontend that ties them together — someone who can own a feature end-to-end rather than wait on a ticket queue.",
+    responsibilities: [
+      "Build and ship features across our client stacks — Salesforce, Rails, and MERN — end to end",
+      "Work directly with clients during discovery and demos, not just from a spec",
+      "Write integrations between systems (REST/SOAP APIs, webhooks, ETL jobs)",
+      "Review code, mentor juniors, and help keep our delivery quality high",
+    ],
+    requirements: [
+      "2+ years shipping production software professionally",
+      "Comfortable in at least one of: Ruby on Rails, Salesforce (Apex/LWC), or the MERN stack",
+      "Solid understanding of relational databases and REST API design",
+      "Clear written and verbal communication — you'll talk to clients directly",
+    ],
+  },
+];
 
 const VALUES = [
   {
@@ -60,7 +65,7 @@ export default function CareersOverview() {
   const rolesRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
 
-  const [applyOpen, setApplyOpen] = useState(false);
+  const [applyRoleTitle, setApplyRoleTitle] = useState<string | null>(null);
 
   useEffect(() => {
     const hero = heroRef.current;
@@ -182,27 +187,40 @@ export default function CareersOverview() {
   return (
     <section className={styles.sectionContainer}>
       {/* Hero */}
-      <div ref={heroRef} className={styles.hero}>
-        <p ref={eyebrowRef} className={styles.eyebrow}>
-          Careers
-        </p>
-        <h1 ref={headingRef} className={styles.heroTitle}>
-          Build With Us
-        </h1>
-        <p ref={taglineRef} className={styles.tagline}>
-          We&apos;re a small team that ships real production work for real clients — Salesforce orgs, custom
-          applications, and the integrations between them. If that sounds like your kind of problem, we&apos;d
-          like to hear from you.
-        </p>
+      <div className={styles.heroWrapper}>
+        <div ref={heroRef} className={styles.hero}>
+          <p ref={eyebrowRef} className={styles.eyebrow}>
+            Careers
+          </p>
+          <h1 ref={headingRef} className={styles.heroTitle}>
+            Build With Us
+          </h1>
+          <p ref={taglineRef} className={styles.tagline}>
+            We&apos;re a team that ships real production work for real clients — Salesforce orgs, custom
+            applications, and the integrations between them. If that sounds like your kind of problem, we&apos;d
+            like to hear from you.
+          </p>
 
-        <div ref={actionsRef} className={styles.heroActions}>
-          <a href={MAILTO} className={styles.primaryButton}>
-            Email Your Resume
-          </a>
-          <a href="/portfolio" className={styles.secondaryButton}>
-            See Our Work
-          </a>
+          <div ref={actionsRef} className={styles.heroActions}>
+            <a href={MAILTO} className={styles.primaryButton}>
+              Email Your Resume
+            </a>
+            <a href="/portfolio" className={styles.secondaryButton}>
+              See Our Work
+            </a>
+          </div>
         </div>
+
+        <a
+          href="#openings"
+          className={styles.seeOpeningsLink}
+          onClick={(event) => {
+            event.preventDefault();
+            getLenis().scrollTo("#openings", { offset: -120 });
+          }}
+        >
+          See Current Openings
+        </a>
       </div>
 
       {/* Values */}
@@ -224,55 +242,78 @@ export default function CareersOverview() {
       </div>
 
       {/* Open roles */}
-      <div className={styles.rolesSection}>
+      <div id="openings" className={styles.rolesSection}>
         <div className={styles.rolesHeading}>
           <span className={styles.eyebrowLabel}>{"// Open Positions"}</span>
           <h2 className={styles.sectionTitle}>Current Openings</h2>
         </div>
 
-        <div ref={rolesRef} className={styles.roleCard}>
-          <div className={styles.roleHeader}>
-            <div>
-              <h3 className={styles.roleTitle}>{OPEN_ROLE.title}</h3>
-              <div className={styles.roleMeta}>
-                <span>{OPEN_ROLE.department}</span>
-                <span className={styles.roleMetaDot} />
-                <span>{OPEN_ROLE.location}</span>
-                <span className={styles.roleMetaDot} />
-                <span>{OPEN_ROLE.type}</span>
-                <span className={styles.roleMetaDot} />
-                <span>{OPEN_ROLE.experience}</span>
+        <div ref={rolesRef} className={styles.rolesList}>
+          {OPEN_ROLES.length === 0 ? (
+            <div className={styles.noOpenings}>
+              <p className={styles.noOpeningsTitle}>No Current Openings</p>
+              <p className={styles.noOpeningsBody}>
+                We don&apos;t have any open roles right now, but we keep resumes on file and reach out when the
+                right project comes up.
+              </p>
+              <a href={MAILTO} className={styles.secondaryButton}>
+                Email Your Resume
+              </a>
+            </div>
+          ) : (
+            OPEN_ROLES.map((role) => (
+              <div key={role.title} className={styles.roleCard}>
+                <div className={styles.roleHeader}>
+                  <div>
+                    <h3 className={styles.roleTitle}>{role.title}</h3>
+                    <div className={styles.roleMeta}>
+                      <span>{role.department}</span>
+                      <span className={styles.roleMetaDot} />
+                      <span>{role.location}</span>
+                      <span className={styles.roleMetaDot} />
+                      <span>{role.type}</span>
+                      <span className={styles.roleMetaDot} />
+                      <span>{role.experience}</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setApplyRoleTitle(role.title)}
+                    className={styles.primaryButton}
+                  >
+                    Apply Now
+                  </button>
+                </div>
+
+                <p className={styles.roleSummary}>{role.summary}</p>
+
+                <div className={styles.roleColumns}>
+                  <div>
+                    <h4 className={styles.roleListLabel}>Responsibilities</h4>
+                    <ul className={styles.roleList}>
+                      {role.responsibilities.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <h4 className={styles.roleListLabel}>Requirements</h4>
+                    <ul className={styles.roleList}>
+                      {role.requirements.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
               </div>
-            </div>
-            <button type="button" onClick={() => setApplyOpen(true)} className={styles.primaryButton}>
-              Apply Now
-            </button>
-          </div>
-
-          <p className={styles.roleSummary}>{OPEN_ROLE.summary}</p>
-
-          <div className={styles.roleColumns}>
-            <div>
-              <h4 className={styles.roleListLabel}>Responsibilities</h4>
-              <ul className={styles.roleList}>
-                {OPEN_ROLE.responsibilities.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h4 className={styles.roleListLabel}>Requirements</h4>
-              <ul className={styles.roleList}>
-                {OPEN_ROLE.requirements.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
+            ))
+          )}
         </div>
       </div>
 
-      {applyOpen && <JobApplicationModal jobTitle={OPEN_ROLE.title} onClose={() => setApplyOpen(false)} />}
+      {applyRoleTitle && (
+        <JobApplicationModal jobTitle={applyRoleTitle} onClose={() => setApplyRoleTitle(null)} />
+      )}
 
       {/* CTA banner */}
       <div ref={ctaRef} className={styles.ctaBanner}>

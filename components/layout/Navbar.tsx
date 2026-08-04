@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import styles from "./Navbar.module.css";
@@ -23,15 +23,23 @@ export default function Navbar() {
   const glowRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   // On any page other than the homepage, hash links (e.g. "#hero") become
   // cross-page links (e.g. "/#hero") so the browser/router can navigate there
   // and land on the section; the click-to-scroll handling below only applies
   // at home. Non-hash hrefs (real routes like "/portfolio") pass through as-is.
+  // "#hero" is the exception — it's the very top of the homepage, so linking
+  // home from elsewhere goes straight to "/" rather than leaving a "/#hero"
+  // fragment sitting in the address bar.
   const resolveHref = (href: string) => {
     if (!href.startsWith("#")) return href;
-    return isHome ? href : `/${href}`;
+    if (isHome) return href;
+    return href === "#hero" ? "/" : `/${href}`;
   };
+
+  const isLinkActive = (href: string) =>
+    href === "#hero" ? isHome : pathname === href || pathname.startsWith(`${href}/`);
 
   useEffect(() => {
     if (!isHome) return;
@@ -78,6 +86,24 @@ export default function Navbar() {
       observer.disconnect();
     };
   }, [isHome]);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const lenis = getLenis();
+    lenis.stop();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      lenis.start();
+    };
+  }, [mobileOpen]);
 
   useEffect(() => {
     const header = headerRef.current;
@@ -164,15 +190,7 @@ export default function Navbar() {
           <a
             key={href}
             href={resolveHref(href)}
-            className={`${styles.navLink} ${
-              href === "#hero"
-                ? isHome
-                  ? styles.active
-                  : ""
-                : pathname === href || pathname.startsWith(`${href}/`)
-                ? styles.active
-                : ""
-            }`}
+            className={`${styles.navLink} ${isLinkActive(href) ? styles.active : ""}`}
           >
             {label}
           </a>
@@ -183,7 +201,36 @@ export default function Navbar() {
         <a href="/contact" className={styles.cta}>
           Contact Us
         </a>
+
+        <button
+          type="button"
+          className={`${styles.hamburger} ${mobileOpen ? styles.hamburgerOpen : ""}`}
+          onClick={() => setMobileOpen((open) => !open)}
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav"
+        >
+          <span />
+          <span />
+          <span />
+        </button>
       </div>
+
+      <nav
+        id="mobile-nav"
+        className={`${styles.mobileNav} ${mobileOpen ? styles.mobileNavOpen : ""}`}
+      >
+        {NAV_LINKS.map(({ href, label }) => (
+          <a
+            key={href}
+            href={resolveHref(href)}
+            className={`${styles.mobileNavLink} ${isLinkActive(href) ? styles.active : ""}`}
+            onClick={() => setMobileOpen(false)}
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
     </header>
   );
 }

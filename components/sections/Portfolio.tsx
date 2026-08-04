@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { Flip } from "gsap/Flip";
-import "@/lib/scroll/scrollTriggers";
+import { ScrollTrigger } from "@/lib/scroll/scrollTriggers";
+import { getLenis } from "@/lib/scroll/lenis";
 import styles from "./Portfolio.module.css";
 import { useScrollReveal } from "@/lib/scroll/useScrollReveal";
 import { useTypewriterReveal } from "@/lib/motion/useTypewriterReveal";
@@ -108,6 +109,12 @@ export default function Portfolio() {
 
     if (!grid || prefersReducedMotion()) {
       setActiveCategory(category);
+      // Fewer cards can shorten the page enough to invalidate every ScrollTrigger below
+      // it (e.g. the footer's fade-in, which starts at opacity: 0) — their cached start/end
+      // pixel values were computed against the old, taller layout. Without a refresh, a
+      // trigger whose start point now falls past the new (shorter) max scroll can never
+      // fire, leaving whatever it controls stuck at its initial hidden state.
+      ScrollTrigger.refresh();
       return;
     }
 
@@ -115,7 +122,14 @@ export default function Portfolio() {
     setActiveCategory(category);
 
     requestAnimationFrame(() => {
-      Flip.from(state, { duration: 0.7, ease: "expo.out", stagger: 0.05, scale: true, fade: true });
+      Flip.from(state, {
+        duration: 0.7,
+        ease: "expo.out",
+        stagger: 0.05,
+        scale: true,
+        fade: true,
+        onComplete: () => ScrollTrigger.refresh(),
+      });
     });
   };
 
@@ -125,7 +139,12 @@ export default function Portfolio() {
       if (event.key === "Escape") setSelectedProject(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    const lenis = getLenis();
+    lenis.stop();
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      lenis.start();
+    };
   }, [selectedProject]);
 
   return (
@@ -274,7 +293,7 @@ function ProjectCard({ project, onSelect }: { project: Project; onSelect: () => 
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
   return (
     <div className={styles.modalBackdrop} onClick={onClose}>
-      <div className={styles.modalCard} onClick={(event) => event.stopPropagation()}>
+      <div className={styles.modalCard} data-lenis-prevent onClick={(event) => event.stopPropagation()}>
         <button type="button" onClick={onClose} className={styles.modalClose} aria-label="Close case study">
           &#10005;
         </button>

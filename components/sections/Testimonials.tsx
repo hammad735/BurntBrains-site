@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "@/lib/scroll/scrollTriggers";
 import styles from "./Testimonials.module.css";
 import { useScrollReveal } from "@/lib/scroll/useScrollReveal";
-import { prefersReducedMotion } from "@/lib/motion/reducedMotion";
+import { isCoarsePointer, prefersReducedMotion } from "@/lib/motion/reducedMotion";
 
 const TESTIMONIALS = [
   {
@@ -44,6 +44,9 @@ const TOTAL = TESTIMONIALS.length;
 const ANGLE_STEP = 360 / TOTAL;
 // Angular window (degrees either side of the top spot) over which a card grows/shrinks.
 const ACTIVE_THRESHOLD = ANGLE_STEP / 2;
+// Within this many degrees of dead-center, the card stays fully sharp — keeps the text
+// legible even when the wheel settles a few degrees off the exact center spot.
+const SHARP_DEADZONE = ACTIVE_THRESHOLD * 0.4;
 
 function radiusForWidth(width: number): number {
   if (width < 380) return 80;
@@ -109,6 +112,17 @@ export default function Testimonials() {
 
     const targetRotation = -(ANGLE_STEP * (TOTAL - 1));
     const lastActiveIndex = { current: 0 };
+    // Animating `filter: blur()` every scroll frame is the main source of the lag on
+    // touch devices — it forces a repaint instead of compositing like transform/opacity
+    // do, and we're doing it for up to 6 cards at once. Skip it on coarse pointers and
+    // lean on the scale/opacity falloff (already cheap) to sell the depth effect.
+    const animateBlur = !isCoarsePointer();
+    // The base CSS rule (`filter: blur(3px)`) is only ever meant to be a starting point
+    // that the per-frame update below overwrites down to blur(0) for the focused card. If
+    // we're skipping that per-frame update, clear it once here so cards don't get stuck blurred.
+    if (!animateBlur) {
+      gsap.set(cards, { filter: "none" });
+    }
 
     const applyCardVisuals = (progress: number) => {
       const wheelRotation = targetRotation * progress;
@@ -118,12 +132,15 @@ export default function Testimonials() {
       cards.forEach((card, index) => {
         const currentAngle = index * ANGLE_STEP - 90 + wheelRotation;
         const dist = Math.abs(normalizeAngle(currentAngle + 90));
-        const t = 1 - Math.min(dist / ACTIVE_THRESHOLD, 1);
+        const t =
+          dist <= SHARP_DEADZONE
+            ? 1
+            : 1 - Math.min((dist - SHARP_DEADZONE) / (ACTIVE_THRESHOLD - SHARP_DEADZONE), 1);
 
         gsap.set(card, {
           scale: 0.8 + 0.25 * t,
           opacity: 0.2 + 0.8 * t,
-          filter: `blur(${3 * (1 - t)}px)`,
+          ...(animateBlur ? { filter: `blur(${3 * (1 - t)}px)` } : null),
         });
         card.classList.toggle(styles.cardActive, t > 0.5);
 
@@ -149,7 +166,7 @@ export default function Testimonials() {
       scrollTrigger: {
         trigger: section,
         start: "top top",
-        end: () => `+=${TOTAL * 700}`,
+        end: () => `+=${TOTAL * 600}`,
         pin: true,
         scrub: 0.8,
         snap: {
@@ -167,7 +184,12 @@ export default function Testimonials() {
       tl.to(card, { rotation: -targetRotation, ease: "none" }, 0);
     });
 
+    // Mobile address-bar show/hide fires "resize" with the same width but a different
+    // height — ignore those so we don't refresh (and shift pin spacers) mid-scroll.
+    let lastWidth = window.innerWidth;
     const handleResize = () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
       layout();
       ScrollTrigger.refresh();
     };

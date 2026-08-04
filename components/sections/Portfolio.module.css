@@ -284,7 +284,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: calc(100px + 1.5rem) 1rem 1.5rem;
   background: rgba(10, 4, 2, 0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -294,13 +294,23 @@
   position: relative;
   width: 100%;
   max-width: 640px;
-  max-height: 90vh;
+  max-height: calc(100vh - 100px - 3rem);
   overflow-y: auto;
   padding: clamp(1.5rem, 4vw, 2.5rem);
   background: #100804;
   border: 1px solid rgba(255, 196, 107, 0.1);
   border-radius: 20px;
   box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+}
+
+@media (max-width: 900px) {
+  .modalBackdrop {
+    padding: calc(80px + 1.5rem) 1rem 1.5rem;
+  }
+
+  .modalCard {
+    max-height: calc(100vh - 80px - 3rem);
+  }
 }
 
 .modalClose {
